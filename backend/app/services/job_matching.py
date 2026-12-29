@@ -109,14 +109,29 @@ class JobMatchingEngine:
         cand_exp = (candidate_user.get("experience_level") or "Fresher").lower()
         job_exp = (job_profile.get("experience_required") or "Fresher").lower()
 
-        if "fresher" in job_exp or "0-2" in job_exp or "student" in cand_exp or "fresher" in cand_exp:
+        cand_is_entry = any(k in cand_exp for k in ("fresher", "student", "entry", "0-1", "0-2", "intern"))
+        job_is_senior = any(k in job_exp for k in ("5+", "6+", "7+", "8+", "10+", "senior", "lead", "staff", "principal"))
+        job_is_mid = any(k in job_exp for k in ("2-5", "3-5", "3-6", "4-6", "mid"))
+        job_is_entry = any(k in job_exp for k in ("fresher", "student", "entry", "0-1", "0-2", "intern"))
+
+        if job_is_entry:
             exp_pct = 100.0
-        elif "2-5" in job_exp and ("2-5" in cand_exp or "5+" in cand_exp):
-            exp_pct = 100.0
-        elif "2-5" in job_exp and ("0-2" in cand_exp or "fresher" in cand_exp):
-            exp_pct = 70.0
-        elif "5+" in job_exp and ("fresher" in cand_exp or "student" in cand_exp):
-            exp_pct = 40.0
+        elif job_is_senior:
+            if cand_is_entry:
+                exp_pct = 25.0
+            elif any(k in cand_exp for k in ("5+", "senior", "lead", "staff", "principal")):
+                exp_pct = 100.0
+            elif any(k in cand_exp for k in ("2-5", "3-5", "mid")):
+                exp_pct = 60.0
+            else:
+                exp_pct = 50.0
+        elif job_is_mid:
+            if any(k in cand_exp for k in ("2-5", "3-5", "5+", "mid", "senior", "lead")):
+                exp_pct = 100.0
+            elif cand_is_entry:
+                exp_pct = 60.0
+            else:
+                exp_pct = 75.0
         else:
             exp_pct = 80.0
         exp_points = round(exp_pct * 0.15, 2)

@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from app.routes.auth import jwt_required
+from app.routes.auth import admin_required
 from app.services.job_service import JobService
 from app.services.forecasting.skill_frequency import SkillFrequencyEngine
 from app.services.forecasting.evaluation import ModelEvaluator
@@ -25,7 +25,7 @@ def get_system_health():
     }), 200
 
 @admin_bp.route('/datasets/ingest', methods=['POST'])
-@jwt_required
+@admin_required
 def ingest_job_dataset():
     """Admin endpoint to validate and re-ingest job datasets."""
     all_jobs = JobService.get_all_jobs()
@@ -46,7 +46,7 @@ def ingest_job_dataset():
     }), 200
 
 @admin_bp.route('/forecast/train', methods=['POST'])
-@jwt_required
+@admin_required
 def train_forecasting_models():
     """Admin-only endpoint to trigger time-series model training and update forecast cache."""
     all_jobs = JobService.get_all_jobs()

@@ -145,6 +145,22 @@ def jwt_required(f):
         return f(*args, **kwargs)
     return decorated
 
+def admin_required(f):
+    """Decorator to enforce JWT authentication AND admin role on privileged endpoints."""
+    @functools.wraps(f)
+    @jwt_required
+    def decorated(*args, **kwargs):
+        user = getattr(request, 'current_user', None) or {}
+        if user.get("role", "student") != "admin":
+            logger.warning(f"[AUTHZ DENIED] Non-admin access attempt on {request.method} {request.path}")
+            return jsonify({
+                "success": False,
+                "message": "Admin privileges are required to access this endpoint.",
+                "error": "FORBIDDEN"
+            }), 403
+        return f(*args, **kwargs)
+    return decorated
+
 def generate_app_jwt(user):
     """Generate application JWT token for authenticated candidate."""
     user_id_str = str(user.get("_id"))
@@ -153,6 +169,7 @@ def generate_app_jwt(user):
         "sub": user_id_str,
         "email": user.get("email"),
         "name": user.get("name"),
+        "role": user.get("role", "student"),
         "iat": now,
         "exp": now + datetime.timedelta(hours=Config.JWT_EXPIRATION_HOURS)
     }

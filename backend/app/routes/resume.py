@@ -1,4 +1,5 @@
 import os
+import uuid
 import base64
 import logging
 from flask import Blueprint, request, jsonify, current_app
@@ -14,13 +15,30 @@ from app.services.scoring_service import ScoringService
 logger = logging.getLogger(__name__)
 resume_bp = Blueprint('resume', __name__, url_prefix='/api/resume')
 
+def _resolve_safe_resume_path(relative_path: str) -> str:
+    """Resolve resume file path and prevent directory traversal outside backend uploads folder."""
+    base_dir = os.path.realpath(os.path.join(os.path.dirname(__file__), '..', '..', 'uploads', 'resumes'))
+    candidate = os.path.realpath(os.path.join(os.path.dirname(__file__), '..', '..', relative_path or ''))
+    if os.path.commonpath([base_dir, candidate]) != base_dir:
+        raise ValueError("Invalid resume file path")
+    return candidate
+
 def execute_resume_analysis_pipeline(resume: dict, user_id: str) -> dict:
     """
     Core reusable logic to parse, validate, extract, score, and persist resume analysis.
     """
     resume_id = str(resume.get("_id", resume.get("id", "")))
     file_path = resume.get("file_path", "")
-    full_path = os.path.join(os.path.dirname(__file__), '..', '..', file_path)
+    try:
+        full_path = _resolve_safe_resume_path(file_path)
+    except ValueError:
+        logger.warning(f"Blocked invalid resume path traversal attempt for resume_id={resume_id}")
+        return {
+            "is_extraction_failure": True,
+            "status": "INVALID_FILE_PATH",
+            "message": "Invalid resume file reference.",
+            "error_details": "Path outside permitted upload directory"
+        }
 
     # Reconstruct from base64 if local file missing
     if not os.path.exists(full_path) and resume.get("file_data_base64"):
@@ -157,14 +175,21 @@ def upload_resume():
     if not file.filename.lower().endswith('.pdf'):
         return jsonify({"success": False, "message": "Only PDF files are allowed", "error": "Invalid format"}), 400
 
-    file_bytes = file.read()
+    file_bytes = file.read(current_app.config['MAX_FILE_SIZE'] + 1)
     file_size = len(file_bytes)
+
+    if file_size == 0:
+        return jsonify({"success": False, "message": "Uploaded file is empty", "error": "Empty file"}), 400
 
     if file_size > current_app.config['MAX_FILE_SIZE']:
         return jsonify({"success": False, "message": "File exceeds maximum size limit (5MB)", "error": "File too large"}), 400
 
+    # Verify PDF magic header bytes (%PDF-) to reject spoofed non-PDF extensions
+    if not file_bytes.startswith(b'%PDF-'):
+        return jsonify({"success": False, "message": "Uploaded file is not a valid PDF document", "error": "Invalid PDF header"}), 400
+
     original_filename = file.filename
-    stored_filename = f"{user_id}_{int(os.urandom(4).hex(), 16)}.pdf"
+    stored_filename = f"{user_id}_{uuid.uuid4().hex}.pdf"
     relative_path = os.path.join("uploads", "resumes", stored_filename)
     full_path = os.path.join(current_app.config['UPLOAD_FOLDER'], stored_filename)
 

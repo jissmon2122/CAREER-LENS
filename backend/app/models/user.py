@@ -24,6 +24,7 @@ class UserModel:
             "name": data.get("name"),
             "email": email,
             "password_hash": generate_password_hash(data.get("password")),
+            "role": "student",  # Public registration always creates 'student' accounts (never admin)
             "auth_provider": "local",
             "google_id": None,
             "profile_picture": None,
@@ -58,6 +59,7 @@ class UserModel:
             "name": name,
             "email": clean_email,
             "password_hash": None,
+            "role": "student",
             "auth_provider": "google",
             "google_id": str(google_id),
             "profile_picture": picture,
@@ -181,7 +183,6 @@ class UserModel:
         user_doc = UserModel._in_memory_users.get(user_id_str)
         if user_doc:
             user_doc.update(update_fields)
-            UserModel._in_memory_users[f"google_{google_id}"] = user_doc
         return user_doc
 
     @staticmethod
@@ -200,6 +201,7 @@ class UserModel:
             "id": str(user_doc.get("_id", "")),
             "name": user_doc.get("name", ""),
             "email": user_doc.get("email", ""),
+            "role": user_doc.get("role", "student"),
             "auth_provider": user_doc.get("auth_provider", "local"),
             "google_id": user_doc.get("google_id"),
             "profile_picture": user_doc.get("profile_picture"),

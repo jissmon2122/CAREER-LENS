@@ -355,7 +355,10 @@ class SalaryModelEngine:
             "influential_factors": factors,
             "applied_skill_premiums": applied_skills,
             "confidence_score": confidence_score,
-            "data_freshness": "Labor Market Data Q4 2026",
+            "is_synthetic_data": True,
+            "data_source_type": "synthetic_benchmark",
+            "data_freshness": "Synthetic estimates generated from hardcoded domain/country benchmark tables (not live salary records)",
+            "data_source_disclaimer": "These estimates are produced by a model trained on synthetically generated samples around reference benchmark ranges — not verified employer payroll or labelled real-world salary datasets. Treat as rough indicative ranges only.",
             "model_metadata": self.metrics,
             "tax_disclaimer": "These figures represent estimated gross annual compensation before income taxes, social security, provident fund, and statutory withholdings. Actual take-home compensation will vary based on regional tax laws and individual deduction elections."
         }

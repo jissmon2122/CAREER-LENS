@@ -82,7 +82,8 @@ def get_recommended_jobs():
             a_doc = ResumeAnalysisModel.find_by_resume_id(r_id)
             if not a_doc:
                 from app.routes.resume import execute_resume_analysis_pipeline
-                a_doc = execute_resume_analysis_pipeline(r_doc, user_id)
+                full_r_doc = ResumeModel.find_by_id_and_user(r_id, user_id) or r_doc
+                a_doc = execute_resume_analysis_pipeline(full_r_doc, user_id)
 
             val_status = a_doc.get("validation_status")
             has_score = a_doc.get("resume_score") is not None

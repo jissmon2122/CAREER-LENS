@@ -812,6 +812,19 @@ const SalaryPredictionPage = () => {
                 </div>
               )}
 
+              {/* Synthetic Benchmark Data Honesty Notice */}
+              {prediction.is_synthetic_data && (
+                <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '12px', padding: '1rem 1.25rem', marginBottom: '0.75rem', display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                  <span style={{ color: '#1d4ed8', display: 'inline-flex', marginTop: '2px', flexShrink: 0 }}>
+                    <AlertIcon />
+                  </span>
+                  <div style={{ fontSize: '0.82rem', color: '#1e3a8a', lineHeight: 1.5 }}>
+                    <strong>Synthetic Estimate Notice:</strong>{' '}
+                    {prediction.data_source_disclaimer || 'These figures are generated from synthetic benchmark data rather than verified real-world salary records.'}
+                  </div>
+                </div>
+              )}
+
               {/* Tax & Take-Home Pay Explicit Disclaimer */}
               <div style={{ background: '#fffbeb', border: '1px solid #fef3c7', borderRadius: '12px', padding: '1rem 1.25rem', display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
                 <span style={{ color: '#b45309', display: 'inline-flex', marginTop: '2px', flexShrink: 0 }}>

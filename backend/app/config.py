@@ -69,6 +69,7 @@ class Config:
     BASE_DIR = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
     UPLOAD_FOLDER = os.path.join(BASE_DIR, os.getenv('UPLOAD_FOLDER', 'uploads/resumes'))
     MAX_FILE_SIZE = int(os.getenv('MAX_FILE_SIZE', '5242880'))  # 5 MB in bytes
+    MAX_CONTENT_LENGTH = MAX_FILE_SIZE + (512 * 1024)  # Flask request body cap (file + multipart overhead)
     ALLOWED_EXTENSIONS = {'pdf'}
 
     # AI / NLP Semantic Intelligence Configuration
@@ -110,17 +111,20 @@ class Config:
     INDIANAPI_TIMEOUT = int(os.getenv('INDIANAPI_TIMEOUT', '10'))
 
     @classmethod
-    def validate_production_env(cls):
+    def validate_production_env(cls, fail_closed=False):
         """Validate critical configuration variables safely without leaking secret values."""
         warnings = []
+        critical = []
         is_production = cls.ENV == 'production' or os.getenv('RENDER') == 'true'
         if is_production:
             if not cls.SECRET_KEY or cls.SECRET_KEY == 'default_secret_key_change_me':
-                warnings.append("SECRET_KEY is using default placeholder in production.")
+                critical.append("SECRET_KEY is using default placeholder in production.")
             if not cls.JWT_SECRET_KEY or cls.JWT_SECRET_KEY == 'default_jwt_secret_key_change_me':
-                warnings.append("JWT_SECRET_KEY is using default placeholder in production.")
+                critical.append("JWT_SECRET_KEY is using default placeholder in production.")
             if not cls.MONGO_URI or 'localhost' in cls.MONGO_URI:
                 warnings.append("MONGO_URI appears to target a local database instead of production cluster.")
-        return warnings
+        if fail_closed and critical and os.getenv('TESTING', '').lower() != 'true':
+            raise RuntimeError("Refusing to start in production with insecure secrets: " + "; ".join(critical))
+        return critical + warnings
 
 

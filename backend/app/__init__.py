@@ -19,11 +19,20 @@ def create_app():
         max_age=86400
     )
 
+    import re
     import time
     import uuid
 
-    # Validate production configuration safely
-    for warn in Config.validate_production_env():
+    _LOCALHOST_ORIGIN_RE = re.compile(r'^https?://(localhost|127\.0\.0\.1)(:\d{1,5})?$')
+
+    def _is_allowed_origin(origin):
+        if not origin:
+            return False
+        clean_origin = origin.strip().rstrip('/')
+        return clean_origin in cors_origins or bool(_LOCALHOST_ORIGIN_RE.match(clean_origin))
+
+    # Validate production configuration safely (fail closed on default secrets in production)
+    for warn in Config.validate_production_env(fail_closed=True):
         app.logger.warning(f"[CONFIG] {warn}")
 
     @app.before_request
@@ -34,20 +43,12 @@ def create_app():
         if request.method == "OPTIONS":
             response = app.make_default_options_response()
             origin = request.headers.get('Origin')
-            if origin:
-                clean_origin = origin.strip().rstrip('/')
-                is_allowed = (
-                    clean_origin in cors_origins
-                    or clean_origin.endswith('.vercel.app')
-                    or 'localhost' in clean_origin
-                    or '127.0.0.1' in clean_origin
-                )
-                if is_allowed:
-                    response.headers['Access-Control-Allow-Origin'] = origin
-                    response.headers['Access-Control-Allow-Credentials'] = 'true'
-                    response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, PATCH, DELETE, OPTIONS'
-                    response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, X-Requested-With, Accept, Origin, X-Request-ID'
-                    response.headers['Access-Control-Max-Age'] = '86400'
+            if _is_allowed_origin(origin):
+                response.headers['Access-Control-Allow-Origin'] = origin
+                response.headers['Access-Control-Allow-Credentials'] = 'true'
+                response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, PATCH, DELETE, OPTIONS'
+                response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, X-Requested-With, Accept, Origin, X-Request-ID'
+                response.headers['Access-Control-Max-Age'] = '86400'
             return response
 
     @app.after_request
@@ -57,20 +58,12 @@ def create_app():
             response.headers['X-Request-ID'] = req_id
 
         origin = request.headers.get('Origin')
-        if origin:
-            clean_origin = origin.strip().rstrip('/')
-            is_allowed = (
-                clean_origin in cors_origins
-                or clean_origin.endswith('.vercel.app')
-                or 'localhost' in clean_origin
-                or '127.0.0.1' in clean_origin
-            )
-            if is_allowed:
-                response.headers['Access-Control-Allow-Origin'] = origin
-                response.headers['Access-Control-Allow-Credentials'] = 'true'
-                response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, PATCH, DELETE, OPTIONS'
-                response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, X-Requested-With, Accept, Origin, X-Request-ID'
-                response.headers['Access-Control-Max-Age'] = '86400'
+        if _is_allowed_origin(origin):
+            response.headers['Access-Control-Allow-Origin'] = origin
+            response.headers['Access-Control-Allow-Credentials'] = 'true'
+            response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, PATCH, DELETE, OPTIONS'
+            response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, X-Requested-With, Accept, Origin, X-Request-ID'
+            response.headers['Access-Control-Max-Age'] = '86400'
 
         # Safe structured logging: records request ID, method, path, status, and duration (never sensitive payloads)
         duration = round(time.time() - getattr(request, '_start_time', time.time()), 3)
