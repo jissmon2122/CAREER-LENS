@@ -7,6 +7,7 @@
 - Created `AGENTS.md` in project root.
 - Saved full master prompt to `docs/SPEC.md`.
 - Completed read-only Phase I repository audit → `docs/AUDIT.md` (verified frontend `npm run build` passes; backend tests **not** run because `.env` targets live MongoDB Atlas).
+- Added `Cross-Origin-Opener-Policy: same-origin-allow-popups` header in `frontend/vercel.json` and `frontend/vite.config.js` to address Google OAuth popup `window.closed` COOP warning.
 
 ## Pending
 - Phase I Stabilisation (Prompt 2): fix CRITICAL and HIGH bugs from `docs/AUDIT.md` with regression tests (no new features).
