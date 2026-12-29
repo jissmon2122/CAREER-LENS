@@ -83,6 +83,26 @@ class ResumeModel:
         return None
 
     @staticmethod
+    def delete_by_id_and_user(resume_id, user_id):
+        """Delete a resume document strictly scoped to its owner."""
+        resume_id_str = str(resume_id)
+        user_id_str = str(user_id)
+        coll = ResumeModel.get_collection()
+        if coll is not None:
+            try:
+                res = coll.delete_one({"_id": ObjectId(resume_id_str), "user_id": ObjectId(user_id_str)})
+                return res.deleted_count > 0
+            except Exception:
+                return False
+
+        before = len(ResumeModel._in_memory_resumes)
+        ResumeModel._in_memory_resumes = [
+            r for r in ResumeModel._in_memory_resumes
+            if not (str(r.get("_id")) == resume_id_str and str(r.get("user_id")) == user_id_str)
+        ]
+        return len(ResumeModel._in_memory_resumes) < before
+
+    @staticmethod
     def to_json(doc):
         """Format resume MongoDB document to API response dict."""
         if not doc:

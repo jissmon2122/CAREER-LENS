@@ -70,7 +70,7 @@ class Config:
     UPLOAD_FOLDER = os.path.join(BASE_DIR, os.getenv('UPLOAD_FOLDER', 'uploads/resumes'))
     MAX_FILE_SIZE = int(os.getenv('MAX_FILE_SIZE', '5242880'))  # 5 MB in bytes
     MAX_CONTENT_LENGTH = MAX_FILE_SIZE + (512 * 1024)  # Flask request body cap (file + multipart overhead)
-    ALLOWED_EXTENSIONS = {'pdf'}
+    ALLOWED_EXTENSIONS = {'pdf', 'docx'}
 
     # AI / NLP Semantic Intelligence Configuration
     AI_ENABLED = os.getenv('AI_ENABLED', 'true').lower() == 'true'

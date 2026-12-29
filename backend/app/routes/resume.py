@@ -8,8 +8,10 @@ from app.routes.auth import jwt_required
 from app.models.resume import ResumeModel
 from app.models.resume_analysis import ResumeAnalysisModel
 from app.services.pdf_service import PDFService
+from app.services.docx_service import DocxService
 from app.services.resume_validator import ResumeValidator
 from app.services.extraction_service import ExtractionService
+from app.services.resume_intelligence_service import ResumeIntelligenceService
 from app.services.scoring_service import ScoringService
 
 logger = logging.getLogger(__name__)
@@ -46,14 +48,18 @@ def execute_resume_analysis_pipeline(resume: dict, user_id: str) -> dict:
         with open(full_path, "wb") as f:
             f.write(base64.b64decode(resume.get("file_data_base64")))
 
-    # 1. PDF Text Extraction
-    pdf_res = PDFService.extract_text(full_path)
+    # 1. Document Text Extraction (PDF or DOCX)
+    is_docx = str(full_path).lower().endswith('.docx') or resume.get("file_type") == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    if is_docx:
+        pdf_res = DocxService.extract_text(full_path)
+    else:
+        pdf_res = PDFService.extract_text(full_path)
     if not pdf_res.get("is_valid"):
-        logger.warning(f"PDF extraction failed for resume_id={resume_id}: status={pdf_res.get('status')}, message={pdf_res.get('message')}")
+        logger.warning(f"Document extraction failed for resume_id={resume_id}: status={pdf_res.get('status')}")
         return {
             "is_extraction_failure": True,
-            "status": pdf_res.get("status", "PDF_EXTRACTION_FAILED"),
-            "message": pdf_res.get("message", "Unable to extract text from PDF file."),
+            "status": pdf_res.get("status", "DOCUMENT_EXTRACTION_FAILED"),
+            "message": pdf_res.get("message", "Unable to extract text from resume file."),
             "error_details": pdf_res.get("error_details")
         }
 
@@ -79,10 +85,10 @@ def execute_resume_analysis_pipeline(resume: dict, user_id: str) -> dict:
         }
         return ResumeAnalysisModel.create_or_update_analysis(analysis_payload)
 
-    # 3. Extraction & Scoring
+    # 3. Extraction & Scoring (Baseline regex preserved + Module 1 contextual evidence)
     contact_info = ExtractionService.extract_contact_info(raw_text)
     sections_detected = ExtractionService.detect_sections(raw_text)
-    skills_res = ExtractionService.extract_skills(raw_text)
+    intel = ResumeIntelligenceService.enrich_analysis(raw_text, sections_detected, contact_info)
     education_list = ExtractionService.extract_education(raw_text)
     projects_list = ExtractionService.extract_projects(raw_text)
     certifications_list = ExtractionService.extract_certifications(raw_text)
@@ -90,9 +96,9 @@ def execute_resume_analysis_pipeline(resume: dict, user_id: str) -> dict:
     work_exp = exp_res.get("work_experience", [])
     internships = exp_res.get("internships", [])
 
-    tech_skills = skills_res.get("technical_skills", [])
-    categorized_tech = skills_res.get("categorized_technical_skills", {})
-    soft_skills = skills_res.get("soft_skills", [])
+    tech_skills = intel.get("technical_skills", [])
+    categorized_tech = intel.get("categorized_technical_skills", {})
+    soft_skills = intel.get("soft_skills", [])
 
     resume_score, score_breakdown = ScoringService.calculate_resume_score(
         contact_info=contact_info,
@@ -138,6 +144,12 @@ def execute_resume_analysis_pipeline(resume: dict, user_id: str) -> dict:
         "technical_skills": tech_skills,
         "categorized_technical_skills": categorized_tech,
         "soft_skills": soft_skills,
+        "skill_evidence": intel.get("skill_evidence", []),
+        "negated_mentions_excluded": intel.get("negated_mentions_excluded", []),
+        "achievements": intel.get("achievements", []),
+        "missing_sections": intel.get("missing_sections", []),
+        "weak_descriptions": intel.get("weak_descriptions", []),
+        "extraction_metadata": intel.get("extraction_metadata", {}),
         "projects": projects_list,
         "certifications": certifications_list,
         "internships": internships,
@@ -172,8 +184,15 @@ def upload_resume():
     if not file or file.filename == '':
         return jsonify({"success": False, "message": "No file selected", "error": "Empty filename"}), 400
 
-    if not file.filename.lower().endswith('.pdf'):
-        return jsonify({"success": False, "message": "Only PDF files are allowed", "error": "Invalid format"}), 400
+    orig_lower = file.filename.lower()
+    if orig_lower.endswith('.pdf'):
+        ext = '.pdf'
+        mime_type = "application/pdf"
+    elif orig_lower.endswith('.docx'):
+        ext = '.docx'
+        mime_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    else:
+        return jsonify({"success": False, "message": "Only PDF (.pdf) and Word (.docx) resume files are allowed", "error": "Invalid format"}), 400
 
     file_bytes = file.read(current_app.config['MAX_FILE_SIZE'] + 1)
     file_size = len(file_bytes)
@@ -184,12 +203,14 @@ def upload_resume():
     if file_size > current_app.config['MAX_FILE_SIZE']:
         return jsonify({"success": False, "message": "File exceeds maximum size limit (5MB)", "error": "File too large"}), 400
 
-    # Verify PDF magic header bytes (%PDF-) to reject spoofed non-PDF extensions
-    if not file_bytes.startswith(b'%PDF-'):
+    # Verify magic bytes / archive structure to reject spoofed extensions
+    if ext == '.pdf' and not file_bytes.startswith(b'%PDF-'):
         return jsonify({"success": False, "message": "Uploaded file is not a valid PDF document", "error": "Invalid PDF header"}), 400
+    if ext == '.docx' and not DocxService.is_valid_docx_bytes(file_bytes):
+        return jsonify({"success": False, "message": "Uploaded file is not a valid DOCX document", "error": "Invalid DOCX structure"}), 400
 
     original_filename = file.filename
-    stored_filename = f"{user_id}_{uuid.uuid4().hex}.pdf"
+    stored_filename = f"{user_id}_{uuid.uuid4().hex}{ext}"
     relative_path = os.path.join("uploads", "resumes", stored_filename)
     full_path = os.path.join(current_app.config['UPLOAD_FOLDER'], stored_filename)
 
@@ -206,7 +227,7 @@ def upload_resume():
         original_filename=original_filename,
         stored_filename=stored_filename,
         file_path=relative_path,
-        file_type="application/pdf",
+        file_type=mime_type,
         file_size=file_size,
         file_data_base64=file_base64
     )
@@ -282,4 +303,34 @@ def get_resume_analysis(resume_id):
     return jsonify({
         "success": True,
         "data": {"analysis": analysis_json}
+    }), 200
+
+@resume_bp.route('/<resume_id>', methods=['DELETE'])
+@jwt_required
+def delete_resume(resume_id):
+    """Delete an uploaded resume, its analysis, and local file (strictly scoped to owner)."""
+    user_id = str(request.current_user.get("_id"))
+    resume = ResumeModel.find_by_id_and_user(resume_id, user_id)
+    if not resume:
+        return jsonify({"success": False, "message": "Resume not found or access denied", "error": "Not found"}), 404
+
+    file_path = resume.get("file_path", "")
+    try:
+        full_path = _resolve_safe_resume_path(file_path)
+        if os.path.exists(full_path):
+            os.remove(full_path)
+    except Exception:
+        logger.warning(f"Could not delete local file for resume_id={resume_id}")
+
+    ResumeAnalysisModel.delete_by_resume_id(resume_id, user_id)
+    ResumeModel.delete_by_id_and_user(resume_id, user_id)
+    try:
+        from app.routes.job import clear_recommendations_cache
+        clear_recommendations_cache(user_id)
+    except Exception:
+        pass
+
+    return jsonify({
+        "success": True,
+        "message": "Resume and analysis deleted successfully."
     }), 200

@@ -36,6 +36,12 @@ class ResumeAnalysisModel:
             "technical_skills": analysis_data.get("technical_skills", []),
             "categorized_technical_skills": analysis_data.get("categorized_technical_skills", {}),
             "soft_skills": analysis_data.get("soft_skills", []),
+            "skill_evidence": analysis_data.get("skill_evidence", []),
+            "negated_mentions_excluded": analysis_data.get("negated_mentions_excluded", []),
+            "achievements": analysis_data.get("achievements", []),
+            "missing_sections": analysis_data.get("missing_sections", []),
+            "weak_descriptions": analysis_data.get("weak_descriptions", []),
+            "extraction_metadata": analysis_data.get("extraction_metadata", {}),
             "projects": analysis_data.get("projects", []),
             "certifications": analysis_data.get("certifications", []),
             "internships": analysis_data.get("internships", []),
@@ -86,6 +92,27 @@ class ResumeAnalysisModel:
         return ResumeAnalysisModel._in_memory_analyses.get(resume_id_str)
 
     @staticmethod
+    def delete_by_resume_id(resume_id, user_id):
+        """Delete resume analysis strictly scoped to the owning user."""
+        if not resume_id or not user_id:
+            return False
+        resume_id_str = str(resume_id)
+        user_id_str = str(user_id)
+        coll = ResumeAnalysisModel.get_collection()
+        if coll is not None:
+            try:
+                res = coll.delete_one({"resume_id": ObjectId(resume_id_str), "user_id": ObjectId(user_id_str)})
+                return res.deleted_count > 0
+            except Exception:
+                return False
+
+        existing = ResumeAnalysisModel._in_memory_analyses.get(resume_id_str)
+        if existing and str(existing.get("user_id")) == user_id_str:
+            ResumeAnalysisModel._in_memory_analyses.pop(resume_id_str, None)
+            return True
+        return False
+
+    @staticmethod
     def to_json(doc):
         """Format analysis document to JSON dictionary response."""
         if not doc:
@@ -107,6 +134,12 @@ class ResumeAnalysisModel:
             "technical_skills": doc.get("technical_skills", []),
             "categorized_technical_skills": doc.get("categorized_technical_skills", {}),
             "soft_skills": doc.get("soft_skills", []),
+            "skill_evidence": doc.get("skill_evidence", []),
+            "negated_mentions_excluded": doc.get("negated_mentions_excluded", []),
+            "achievements": doc.get("achievements", []),
+            "missing_sections": doc.get("missing_sections", []),
+            "weak_descriptions": doc.get("weak_descriptions", []),
+            "extraction_metadata": doc.get("extraction_metadata", {}),
             "projects": doc.get("projects", []),
             "certifications": doc.get("certifications", []),
             "internships": doc.get("internships", []),

@@ -165,6 +165,10 @@ export const resumeAPI = {
     const response = await api.get(`/resume/analysis/${resumeId}`);
     return response.data;
   },
+  deleteResume: async (resumeId) => {
+    const response = await api.delete(`/resume/${resumeId}`);
+    return response.data;
+  },
 };
 
 export const userAPI = {

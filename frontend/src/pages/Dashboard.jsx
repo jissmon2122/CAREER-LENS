@@ -361,7 +361,7 @@ const Dashboard = () => {
                   <span className={`badge ${analysis ? 'badge-success' : 'badge-primary'}`} style={{ fontSize: '0.85rem', padding: '0.4rem 0.85rem', marginBottom: '0.5rem', display: 'inline-block' }}>
                     Status: {analysis ? 'Analyzed ✓' : 'Uploaded ✓'}
                   </span>
-                  <div>
+                  <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
                     <button
                       onClick={handleTriggerAnalysis}
                       className="btn btn-primary"
@@ -369,6 +369,27 @@ const Dashboard = () => {
                       style={{ padding: '0.45rem 1.1rem', fontSize: '0.85rem' }}
                     >
                       {analyzing ? 'Analyzing Resume...' : analysis ? 'Re-Analyze Resume' : 'Analyze Resume'}
+                    </button>
+                    <button
+                      onClick={async () => {
+                        if (!window.confirm('Delete this resume and its analysis permanently?')) return;
+                        try {
+                          await resumeAPI.deleteResume(latestResume.id);
+                          const remaining = resumes.filter((r) => r.id !== latestResume.id);
+                          setResumes(remaining);
+                          setAnalysis(null);
+                          sessionStorage.setItem(cacheKeyResumes, JSON.stringify(remaining));
+                          sessionStorage.removeItem(cacheKeyAnalysis);
+                          refreshLiveJobs(true);
+                        } catch (err) {
+                          setError(err.response?.data?.message || 'Failed to delete resume.');
+                        }
+                      }}
+                      className="btn btn-secondary"
+                      disabled={analyzing}
+                      style={{ padding: '0.45rem 0.9rem', fontSize: '0.85rem', color: 'var(--accent-pink)' }}
+                    >
+                      Delete
                     </button>
                   </div>
                 </div>
@@ -588,6 +609,78 @@ const Dashboard = () => {
                 <p style={{ color: 'var(--text-muted)' }}>Great job! No urgent recommendations found.</p>
               )}
             </div>
+
+            {/* Module 1: Skill Evidence, Missing Sections & Weak Descriptions */}
+            {((analysis.skill_evidence && analysis.skill_evidence.length > 0) ||
+              (analysis.missing_sections && analysis.missing_sections.length > 0) ||
+              (analysis.weak_descriptions && analysis.weak_descriptions.length > 0)) && (
+              <div className="glass-card" style={{ gridColumn: 'span 12' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
+                  <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>
+                    🔎 Resume Intelligence Evidence &amp; Feedback
+                  </h3>
+                  {analysis.extraction_metadata?.method && (
+                    <span className="badge badge-primary" style={{ fontSize: '0.75rem' }}>
+                      Extractor: {analysis.extraction_metadata.method} ({analysis.extraction_metadata.contextual_technical_count ?? 0} skills, {analysis.extraction_metadata.contextual_time_ms ?? 0} ms)
+                    </span>
+                  )}
+                </div>
+
+                {analysis.missing_sections && analysis.missing_sections.length > 0 && (
+                  <div style={{ marginBottom: '1.25rem' }}>
+                    <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-subtle)', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
+                      Missing Sections
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                      {analysis.missing_sections.map((ms, idx) => (
+                        <div key={idx} style={{ background: 'rgba(239, 68, 68, 0.08)', borderLeft: '3px solid var(--accent-pink)', padding: '0.6rem 0.9rem', borderRadius: 'var(--radius-md)', fontSize: '0.88rem' }}>
+                          <strong style={{ textTransform: 'capitalize' }}>{ms.section}</strong> ({ms.severity}): {ms.reason}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {analysis.weak_descriptions && analysis.weak_descriptions.length > 0 && (
+                  <div style={{ marginBottom: '1.25rem' }}>
+                    <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-subtle)', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
+                      Weak Descriptions Detected
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                      {analysis.weak_descriptions.map((wd, idx) => (
+                        <div key={idx} style={{ background: 'rgba(245, 158, 11, 0.08)', borderLeft: '3px solid var(--accent-warning)', padding: '0.6rem 0.9rem', borderRadius: 'var(--radius-md)', fontSize: '0.86rem' }}>
+                          <div style={{ fontStyle: 'italic', color: '#fff', marginBottom: '0.2rem' }}>&ldquo;{wd.text}&rdquo;</div>
+                          <div style={{ color: 'var(--text-muted)' }}>{(wd.issues || []).join(' ')}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {analysis.skill_evidence && analysis.skill_evidence.length > 0 && (
+                  <div>
+                    <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-subtle)', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
+                      Supporting Resume Evidence per Skill (Traceable to Your Document)
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '0.65rem' }}>
+                      {analysis.skill_evidence.slice(0, 12).map((item) => (
+                        <div key={`${item.kind}_${item.skill}`} style={{ background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', padding: '0.7rem 0.85rem', fontSize: '0.82rem' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
+                            <strong style={{ color: '#fff' }}>{item.skill}</strong>
+                            <span style={{ fontSize: '0.7rem', color: 'var(--text-subtle)', textTransform: 'capitalize' }}>
+                              {(item.sections || []).join(', ')}
+                            </span>
+                          </div>
+                          <div style={{ color: 'var(--text-muted)', lineHeight: 1.4 }}>
+                            &ldquo;{item.evidence?.[0]?.evidence_sentence || ''}&rdquo;
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </>
         ) : (
           /* Placeholder when resume uploaded but not yet analyzed */

@@ -23,8 +23,9 @@ const ResumeUpload = () => {
 
     if (!file) return;
 
-    if (!file.name.toLowerCase().endsWith('.pdf')) {
-      setError('Invalid file type. Only PDF documents (.pdf) are allowed.');
+    const lowerName = file.name.toLowerCase();
+    if (!lowerName.endsWith('.pdf') && !lowerName.endsWith('.docx')) {
+      setError('Invalid file type. Only PDF (.pdf) and Word (.docx) documents are allowed.');
       setSelectedFile(null);
       return;
     }
@@ -59,7 +60,7 @@ const ResumeUpload = () => {
 
   const handleUpload = async () => {
     if (!selectedFile) {
-      setError('Please select a PDF resume file first.');
+      setError('Please select a PDF or DOCX resume file first.');
       return;
     }
 
@@ -101,7 +102,7 @@ const ResumeUpload = () => {
           <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
             <h2 style={{ fontSize: '1.75rem', fontWeight: '800', marginBottom: '0.5rem' }}>Upload Resume</h2>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.925rem' }}>
-              Upload your latest resume in PDF format to build your candidate profile.
+              Upload your latest resume in PDF or DOCX format to build your candidate profile.
             </p>
           </div>
 
@@ -161,7 +162,7 @@ const ResumeUpload = () => {
             <input
               id="resume-file-input"
               type="file"
-              accept=".pdf"
+              accept=".pdf,.docx"
               style={{ display: 'none' }}
               onChange={handleFileChange}
             />
@@ -185,10 +186,10 @@ const ResumeUpload = () => {
             </div>
 
             <p style={{ fontWeight: '700', fontSize: '1.05rem', marginBottom: '0.4rem' }}>
-              Drag and drop your PDF resume here
+              Drag and drop your PDF or DOCX resume here
             </p>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
-              or click to browse files (PDF only, Max size: 5 MB)
+              or click to browse files (PDF or DOCX, Max size: 5 MB)
             </p>
           </div>
 

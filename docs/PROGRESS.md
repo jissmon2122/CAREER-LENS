@@ -17,11 +17,17 @@
   7. **Ephemeral disk resume reconstruction bug** (`routes/job.py`): `/api/jobs/recommended` now fetches full resume document (with `file_data_base64`) before calling `execute_resume_analysis_pipeline()`.
   8. **Synthetic salary honesty label** (`services/salary/model_engine.py`, `frontend/src/pages/SalaryPredictionPage.jsx`): added `is_synthetic_data: true`, `data_source_type: "synthetic_benchmark"`, honest `data_freshness`, `data_source_disclaimer`, and a visible UI notice banner.
 - Added isolated regression test suite `backend/test_phase1_stabilisation.py` (**12/12 passed in 3.809s**, zero writes to live MongoDB Atlas).
-- Verified `frontend` production build (`cmd /c "npm run build"` → exit 0, 110 modules, `394.45 kB`, 3.17s).
+- **Module 1: Advanced AI Resume Intelligence (MVP)**:
+  - Installed `python-docx>=1.1.0` in `backend/venv` and added to `backend/requirements.txt`.
+  - Added `backend/app/services/docx_service.py` (safe ZIP/DOCX validation, zip-bomb cap, paragraph/table extraction matching `PDFService` contract).
+  - Added `backend/app/services/resume_intelligence_service.py` (preserves `ExtractionService.extract_skills()` regex baseline; adds contextual taxonomy extraction, sentence-level evidence per skill, negation filtering, achievements, missing sections, weak bullet detection, and baseline vs. contextual metadata).
+  - Updated `backend/app/config.py`, `backend/app/models/resume.py`, `backend/app/models/resume_analysis.py`, `backend/app/routes/resume.py` to support `.pdf` & `.docx` uploads/analysis + owner-scoped `DELETE /api/resume/<resume_id>`.
+  - Updated `frontend/src/services/api.js`, `frontend/src/pages/ResumeUpload.jsx`, `frontend/src/pages/Dashboard.jsx` (`.pdf,.docx` upload, traceable skill evidence, missing sections, weak bullet feedback, delete resume button).
+  - Added `backend/scripts/evaluate_resume_extraction.py` and `backend/datasets/resume_eval_format.md` (P/R/F1/time comparison; **never fabricates labels**).
+  - Verified with `backend/test_module1_resume_intelligence.py` (**5/5 passed in 13.615s**, isolated from live Atlas) and `frontend` `npm run build` (`398.56 kB`, 6.31s).
 
 ## Pending
 - **Phase I Medium/Low cleanups** (optional before or alongside Phase II): fix `evaluation.py` fake `n<4` metrics, `preprocessing.py` silent `"2026-09"` date fallback, `UserJobActionModel` offline crash, `/match` Tamil Nadu vs `WORLDWIDE` mismatch, `admin.py` 6M vs 36M forecast schema conflict, `/skills/acquire` validation/cache/evidence separation, Google OAuth access-token audience check, raw `str(e)` error responses, `POST /api/jobs/action` enum validation, doc drift (`README.md`, `DEPLOYMENT.md`, `.env.example`), unused models (`skills`, `user_skills`, `job_skills`).
-- **Module 1: Advanced AI Resume Intelligence** (awaiting approval to install `python-docx` for DOCX upload + user-provided hand-labelled test set for P/R/F1).
 - **Module 2: Multi-Career Recommendation Engine** (top 5 roles, TF-IDF / BM25 / skill overlap / SBERT / hybrid comparison + anti-Python-false-positive test).
 - **Module 3: Adaptive AI Learning Roadmap** (prerequisite DAG, topological sort, curated verified resource JSON).
 - **Module 4: Advanced Skill-Demand Forecasting** (dataset audit first → stop for approval → chronological backtesting, MAE/RMSE/MASE/sMAPE).
@@ -29,9 +35,8 @@
 - Remaining docs from `docs/SPEC.md`: `ARCHITECTURE.md`, `DATABASE_DESIGN.md`, `API_DOCUMENTATION.md`, `MODEL_EVALUATION.md`, `DEPLOYMENT_GUIDE.md`.
 
 ## Known Blockers
-- Hand-labelled resume dataset (Module 1 eval), human-labelled resume→role dataset (Module 2 P@5/R@5/NDCG@5/MAP@5), real labelled salary dataset (Module 6).
+- Hand-labelled resume dataset (`backend/datasets/eval/resume_skills_labelled.jsonl` — format in `backend/datasets/resume_eval_format.md`) needed to run Module 1 P/R/F1 eval; human-labelled resume→role dataset (Module 2 P@5/R@5/NDCG@5/MAP@5); real labelled salary dataset (Module 6).
 - `JOOBLE_API_KEY`, `INDIANAPI_API_KEY`, and any LLM API key not configured locally.
-- Approval needed before installing `python-docx` for Module 1 DOCX upload.
 
 ## Next Step
-Start **Phase II MVP — Module 1 (Resume Intelligence)** and **Module 2 (Multi-Career Recommendation Engine)** (plus confirm whether `python-docx` may be installed for DOCX support, and supply/confirm labelled test-set format if you want P/R/F1 evaluated).
+Start **Module 2: Multi-Career Recommendation Engine** (TF-IDF, BM25, skill overlap, Sentence-BERT, weighted hybrid returning top 5 roles with score breakdown, matched/missing/transferable skills, resume evidence, anti-Python-false-positive test, and human-labelled eval script).
