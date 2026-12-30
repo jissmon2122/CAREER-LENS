@@ -63,14 +63,18 @@ def train_forecasting_models():
         predicted_demand = preds[-1] if preds else current_demand
 
         mae = eval_res["mae"]
-        lower_bound = round(max(0.0, predicted_demand - mae), 1)
-        upper_bound = round(min(100.0, predicted_demand + mae), 1)
+        if mae is None:
+            lower_bound = None
+            upper_bound = None
+        else:
+            lower_bound = round(max(0.0, predicted_demand - mae), 1)
+            upper_bound = round(min(100.0, predicted_demand + mae), 1)
 
         trend_res = TrendAnalysisEngine.classify_trend(rates, current_demand, predicted_demand)
 
         forecast_doc = {
             "skill": sk.title(),
-            "horizon": "6M",
+            "horizon": "3M",
             "current_demand": current_demand,
             "predicted_demand": predicted_demand,
             "lower_bound": lower_bound,
@@ -80,6 +84,8 @@ def train_forecasting_models():
             "model_name": eval_res["best_model_name"],
             "mae": mae,
             "rmse": eval_res["rmse"],
+            "smape": eval_res.get("smape"),
+            "mase": eval_res.get("mase"),
             "reliability": eval_res["reliability"],
             "periods": ts["periods"],
             "historical_rates": rates,

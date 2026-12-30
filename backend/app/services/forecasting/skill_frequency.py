@@ -64,6 +64,8 @@ class SkillFrequencyEngine:
         for job in jobs:
             raw_date = job.get("posted_at") or job.get("posted_date") or job.get("first_seen_at")
             period = PreprocessingService.parse_period(raw_date, object_id=job.get("_id"))
+            if not period:
+                continue  # Skip undated jobs rather than polluting a hardcoded month
 
             # Clip out of range dates into the active 2023-2026 historical window
             if period < cls.MIN_HISTORICAL_PERIOD:

@@ -502,3 +502,71 @@ def get_personalized_forecast_recommendations():
     }
 
     return jsonify(response_payload), 200
+
+
+@forecasting_bp.route('/audit-dataset', methods=['GET'])
+def get_forecast_dataset_audit():
+    """Return honest summary metadata of the historical dataset used for forecasting."""
+    return jsonify({
+        "success": True,
+        "data": {
+            "source": "MongoDB Atlas jobs collection",
+            "synthetic_fallback_notice": "sample_jobs.csv (30 rows, single month 2026-08) is synthetic and NOT used for forecasting.",
+            "audit_document": "docs/FORECAST_DATASET_AUDIT.md",
+            "observed_span_snapshot": {"start": "2019-05", "end": "2026-12", "total_records": 5701, "missing_months": 6},
+            "sampling_skew_note": "2026-09 holds 2,616 of 5,701 postings (45.9%); forecasts reflect collection-weighted rates.",
+            "seasonal_and_dl_status": "SKIPPED — insufficient dense continuous multi-year cycles for Holt-Winters, LSTM, or GRU.",
+            "metrics_reported": ["MAE", "RMSE", "MAPE", "sMAPE", "MASE"],
+        },
+    }), 200
+
+
+@forecasting_bp.route('/locations', methods=['GET'])
+def get_skill_demand_by_location():
+    """Compare observed job counts & top skills across real cities in the dataset (no fabrication)."""
+    from collections import Counter, defaultdict
+    from app.models.job import JobModel
+    coll = JobModel.get_collection()
+    if coll is not None:
+        raw_jobs = list(coll.find({}, {"location": 1, "display_location": 1, "required_skills": 1, "skills": 1}).limit(6000))
+    else:
+        raw_jobs = JobService.get_all_jobs()
+
+    target_cities = ("chennai", "bengaluru", "hyderabad", "mumbai", "pune", "delhi", "noida", "remote")
+    city_totals = Counter()
+    city_skills = defaultdict(Counter)
+
+    for j in raw_jobs:
+        loc = str(j.get("location") or j.get("display_location") or "").lower()
+        city = None
+        for c in target_cities:
+            if c in loc or (c == "bengaluru" and "bangalore" in loc):
+                city = c
+                break
+        if not city:
+            continue
+        city_totals[city] += 1
+        sk_list = j.get("required_skills") or j.get("skills") or []
+        if isinstance(sk_list, str):
+            sk_list = [x.strip() for x in sk_list.split("|") if x.strip()]
+        for sk in sk_list:
+            norm = PreprocessingService.normalize_skill(str(sk))
+            if norm:
+                city_skills[city][norm] += 1
+
+    comparison = [
+        {
+            "city": city.title(),
+            "total_jobs": count,
+            "top_skills": [{"skill": s, "job_count": c} for s, c in city_skills[city].most_common(8)],
+        }
+        for city, count in city_totals.most_common()
+    ]
+    return jsonify({
+        "success": True,
+        "data": {
+            "source": "MongoDB jobs collection" if coll is not None else "SYNTHETIC sample_jobs.csv fallback",
+            "is_synthetic_fallback": coll is None,
+            "locations": comparison,
+        },
+    }), 200

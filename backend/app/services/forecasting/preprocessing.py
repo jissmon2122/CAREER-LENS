@@ -9,14 +9,10 @@ class PreprocessingService:
     """
 
     @classmethod
-    def parse_period(cls, date_val, object_id=None):
+    def parse_period(cls, date_val, object_id=None, strict=False):
         """
         Parse posted date into standard YYYY-MM period format.
-        Handles:
-          - ISO strings: '2026-09-19T15:10:06.551832+00:00'
-          - YYYY-MM-DD / YYYY-MM strings
-          - Unix epoch timestamps (seconds & milliseconds) as numbers or numeric strings
-          - BSON ObjectId generation time fallback
+        When strict=True, returns None for missing/unparseable dates instead of guessing.
         """
         if date_val:
             # Handle float or int epoch timestamps
@@ -50,6 +46,9 @@ class PreprocessingService:
                 if 2015 <= year <= 2030 and 1 <= month <= 12:
                     return f"{year:04d}-{month:02d}"
 
+        if strict:
+            return None
+
         # Fallback to ObjectId generation timestamp if available
         if object_id and hasattr(object_id, 'generation_time'):
             try:
@@ -57,7 +56,7 @@ class PreprocessingService:
             except Exception:
                 pass
 
-        return "2026-09"
+        return None
 
     @classmethod
     def normalize_skill(cls, skill_name):
