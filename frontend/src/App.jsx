@@ -17,6 +17,7 @@ import SkillDemandPage from './pages/SkillDemandPage';
 import LiveJobSearchPage from './pages/LiveJobSearchPage';
 import SalaryPredictionPage from './pages/SalaryPredictionPage';
 import CareerRecommendationsPage from './pages/CareerRecommendationsPage';
+import AdaptiveRoadmapPage from './pages/AdaptiveRoadmapPage';
 
 function App() {
   return (
@@ -90,6 +91,15 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <CareerRecommendationsPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/dashboard/adaptive-roadmap/:roleId?"
+                element={
+                  <ProtectedRoute>
+                    <AdaptiveRoadmapPage />
                   </ProtectedRoute>
                 }
               />

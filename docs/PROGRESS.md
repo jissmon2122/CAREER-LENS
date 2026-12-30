@@ -33,10 +33,16 @@
   - Added `backend/scripts/evaluate_career_recommendations.py` and `backend/datasets/career_eval_format.md` (Precision@5, Recall@5, NDCG@5, MAP@5 on human-labelled data only — **never fabricates labels**).
   - Added `frontend/src/pages/CareerRecommendationsPage.jsx` at `/dashboard/careers` and wired `careerAPI` in `api.js`, `App.jsx`, and `Navbar.jsx`.
   - Verified with `backend/test_module2_career_recommendations.py` (**4/4 passed in 9.175s**, including anti-Python-false-positive test) and `frontend` `npm run build` (`408.73 kB`, 4.17s).
+- **Module 3: Adaptive AI Learning Roadmap (MVP)**:
+  - Added `backend/app/data/verified_resources.json` (curated prerequisite DAG, difficulty levels, estimated hours, practical exercises, and verified official docs/provider links only — no generated URLs).
+  - Added `backend/app/models/learning_progress.py` (`learning_progress` & `assessments` collections with in-memory fallback, scoped per user, separate from resume-extracted skills).
+  - Added `backend/app/services/adaptive_roadmap_service.py` (Kahn's topological sort with cycle detection, dynamic recalculation on skill completion or `< 60%` assessment score, prerequisite refresher flagging, weekly & monthly scheduling from `hours_per_week`).
+  - Added `backend/app/routes/adaptive_roadmap.py` (`GET /api/roadmap/adaptive/<role_id>`, `POST /api/roadmap/progress`, `POST /api/roadmap/assessment`) registered in `backend/app/__init__.py`.
+  - Added `frontend/src/pages/AdaptiveRoadmapPage.jsx` at `/dashboard/adaptive-roadmap/:roleId?`, wired `adaptiveRoadmapAPI` in `api.js`, `App.jsx`, and linked from each role card in `CareerRecommendationsPage.jsx`.
+  - Verified with `backend/test_module3_adaptive_roadmap.py` (**3/3 passed in 0.825s**) and `frontend` `npm run build` (`418.64 kB`, 4.81s).
 
 ## Pending
 - **Phase I Medium/Low cleanups** (optional before or alongside Phase II): fix `evaluation.py` fake `n<4` metrics, `preprocessing.py` silent `"2026-09"` date fallback, `UserJobActionModel` offline crash, `/match` Tamil Nadu vs `WORLDWIDE` mismatch, `admin.py` 6M vs 36M forecast schema conflict, `/skills/acquire` validation/cache/evidence separation, Google OAuth access-token audience check, raw `str(e)` error responses, `POST /api/jobs/action` enum validation, doc drift (`README.md`, `DEPLOYMENT.md`, `.env.example`), unused models (`skills`, `user_skills`, `job_skills`).
-- **Module 3: Adaptive AI Learning Roadmap** (prerequisite DAG, topological sort, curated verified resource JSON).
 - **Module 4: Advanced Skill-Demand Forecasting** (dataset audit first → stop for approval → chronological backtesting, MAE/RMSE/MASE/sMAPE).
 - **Tier 3 & 4:** Mock Interview, Salary Intelligence (needs real dataset), Explainable Career Advisor, Career Twin, What-If Simulator, Skill Proof, Placement Drive Intelligence, Application Analyzer, Daily Missions, Skill Drift, Communication Coach, Peer Benchmarking (cohort ≥ 10), Opportunity Agent, CareerLens AI Mentor.
 - Remaining docs from `docs/SPEC.md`: `ARCHITECTURE.md`, `DATABASE_DESIGN.md`, `API_DOCUMENTATION.md`, `MODEL_EVALUATION.md`, `DEPLOYMENT_GUIDE.md`.
@@ -46,4 +52,4 @@
 - `JOOBLE_API_KEY`, `INDIANAPI_API_KEY`, and any LLM API key not configured locally.
 
 ## Next Step
-Start **Module 3: Adaptive AI Learning Roadmap** (skill prerequisite DAG + topological sorting, adaptive recalculation on skill completion or low assessment score, curated JSON of verified resource links only).
+Start **Module 4: Advanced Skill-Demand Forecasting** — **Step 1 (read-only dataset audit)**: inspect the real date range, gaps, and monthly point counts per skill and city, then stop for approval before editing forecasting models.

@@ -233,8 +233,15 @@ const CareerRecommendationsPage = () => {
                   <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', paddingTop: '0.75rem', borderTop: '1px solid var(--border-color)' }}>
                     <div><strong style={{ color: '#fff' }}>Typical Qualification:</strong> {role.required_qualifications}</div>
                     <div style={{ marginTop: '0.35rem' }}><strong style={{ color: '#fff' }}>Next Steps:</strong> {(role.development_steps || []).join(' • ')}</div>
-                    <div style={{ marginTop: '0.4rem', fontSize: '0.74rem', color: 'var(--text-subtle)' }}>
-                      {role.score_disclaimer}
+                    <div style={{ marginTop: '0.65rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                      <span style={{ fontSize: '0.74rem', color: 'var(--text-subtle)' }}>{role.score_disclaimer}</span>
+                      <Link
+                        to={`/dashboard/adaptive-roadmap/${role.role_id}`}
+                        className="btn btn-primary"
+                        style={{ fontSize: '0.78rem', padding: '0.35rem 0.85rem' }}
+                      >
+                        Adaptive Roadmap →
+                      </Link>
                     </div>
                   </div>
                 </div>

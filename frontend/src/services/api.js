@@ -305,4 +305,19 @@ export const careerAPI = {
   },
 };
 
+export const adaptiveRoadmapAPI = {
+  getRoadmap: async (roleId, hoursPerWeek = 8) => {
+    const response = await api.get(`/roadmap/adaptive/${encodeURIComponent(roleId)}?hours_per_week=${encodeURIComponent(hoursPerWeek)}`);
+    return response.data;
+  },
+  updateProgress: async (skill, status) => {
+    const response = await api.post('/roadmap/progress', { skill, status });
+    return response.data;
+  },
+  recordAssessment: async (skill, score, notes = '') => {
+    const response = await api.post('/roadmap/assessment', { skill, score, notes });
+    return response.data;
+  },
+};
+
 export default api;

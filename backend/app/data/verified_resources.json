@@ -1,0 +1,526 @@
+{
+  "metadata": {
+    "description": "Curated skill prerequisite graph and official documentation/provider links for CareerLens 2.0 Module 3.",
+    "honesty_notice": "Contains only official documentation portals and verified certification provider homepages — no generated or guessed course URLs."
+  },
+  "skills": {
+    "HTML": {
+      "level": "beginner",
+      "estimated_hours": 10,
+      "prerequisites": [],
+      "exercise": "Build a semantic accessible portfolio page with header, main, section, and form landmarks.",
+      "resources": [
+        { "title": "MDN Web Docs — HTML", "url": "https://developer.mozilla.org/en-US/docs/Web/HTML", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "CSS": {
+      "level": "beginner",
+      "estimated_hours": 12,
+      "prerequisites": ["HTML"],
+      "exercise": "Implement a responsive 2-column dashboard layout using Flexbox and CSS Grid.",
+      "resources": [
+        { "title": "MDN Web Docs — CSS", "url": "https://developer.mozilla.org/en-US/docs/Web/CSS", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "JavaScript": {
+      "level": "beginner",
+      "estimated_hours": 24,
+      "prerequisites": ["HTML"],
+      "exercise": "Write an async fetch utility with error handling, retries, and array transformations.",
+      "resources": [
+        { "title": "MDN Web Docs — JavaScript", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "TypeScript": {
+      "level": "intermediate",
+      "estimated_hours": 16,
+      "prerequisites": ["JavaScript"],
+      "exercise": "Convert a small REST client module from JavaScript to strict TypeScript interfaces.",
+      "resources": [
+        { "title": "TypeScript Official Handbook", "url": "https://www.typescriptlang.org/docs/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "React": {
+      "level": "intermediate",
+      "estimated_hours": 25,
+      "prerequisites": ["JavaScript", "CSS"],
+      "exercise": "Build a filterable job-list UI with loading, empty, and error states using React hooks.",
+      "resources": [
+        { "title": "React Official Documentation", "url": "https://react.dev/learn", "type": "Official Docs" },
+        { "title": "FreeCodeCamp Front-End Libraries", "url": "https://www.freecodecamp.org/learn/front-end-development-libraries/", "type": "Free Course" }
+      ],
+      "certifications": []
+    },
+    "Node.js": {
+      "level": "intermediate",
+      "estimated_hours": 20,
+      "prerequisites": ["JavaScript"],
+      "exercise": "Create a CRUD REST API with input validation and structured JSON error responses.",
+      "resources": [
+        { "title": "Node.js Official Learn Guide", "url": "https://nodejs.org/en/learn", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Python": {
+      "level": "beginner",
+      "estimated_hours": 24,
+      "prerequisites": [],
+      "exercise": "Write a CLI script that parses a CSV file, cleans missing values, and outputs summary statistics.",
+      "resources": [
+        { "title": "Python Official Tutorial", "url": "https://docs.python.org/3/tutorial/", "type": "Official Docs" },
+        { "title": "FreeCodeCamp Scientific Computing with Python", "url": "https://www.freecodecamp.org/learn/scientific-computing-with-python/", "type": "Free Course" }
+      ],
+      "certifications": [
+        { "title": "PCEP – Certified Entry-Level Python Programmer", "issuer": "Python Institute", "url": "https://pythoninstitute.org/pcep" }
+      ]
+    },
+    "Java": {
+      "level": "beginner",
+      "estimated_hours": 28,
+      "prerequisites": [],
+      "exercise": "Implement an object-oriented inventory manager with unit tests and file persistence.",
+      "resources": [
+        { "title": "Oracle Java Tutorials", "url": "https://docs.oracle.com/javase/tutorial/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Git": {
+      "level": "beginner",
+      "estimated_hours": 8,
+      "prerequisites": [],
+      "exercise": "Create a feature branch, commit atomic changes, resolve a merge conflict, and open a PR.",
+      "resources": [
+        { "title": "Pro Git Book (Official)", "url": "https://git-scm.com/book/en/v2", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Flask": {
+      "level": "intermediate",
+      "estimated_hours": 16,
+      "prerequisites": ["Python"],
+      "exercise": "Build a blueprint-structured Flask API with input validation and pytest/unittest coverage.",
+      "resources": [
+        { "title": "Flask Official Documentation", "url": "https://flask.palletsprojects.com/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Django": {
+      "level": "intermediate",
+      "estimated_hours": 22,
+      "prerequisites": ["Python", "SQL"],
+      "exercise": "Build a Django app with models, migrations, admin panel, and REST endpoints.",
+      "resources": [
+        { "title": "Django Official Documentation", "url": "https://docs.djangoproject.com/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "REST API": {
+      "level": "intermediate",
+      "estimated_hours": 12,
+      "prerequisites": ["Python"],
+      "exercise": "Design OpenAPI-documented CRUD endpoints with proper status codes and pagination.",
+      "resources": [
+        { "title": "MDN HTTP Overview", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "GraphQL": {
+      "level": "advanced",
+      "estimated_hours": 14,
+      "prerequisites": ["REST API"],
+      "exercise": "Expose a typed GraphQL schema supporting queries and mutations over existing data.",
+      "resources": [
+        { "title": "GraphQL Official Documentation", "url": "https://graphql.org/learn/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "SQL": {
+      "level": "beginner",
+      "estimated_hours": 20,
+      "prerequisites": [],
+      "exercise": "Solve 15 join, GROUP BY, CTE, and window-function queries on a multi-table dataset.",
+      "resources": [
+        { "title": "PostgreSQL Official Documentation", "url": "https://www.postgresql.org/docs/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "PostgreSQL": {
+      "level": "intermediate",
+      "estimated_hours": 14,
+      "prerequisites": ["SQL"],
+      "exercise": "Design normalized tables with indexes and inspect query plans using EXPLAIN ANALYZE.",
+      "resources": [
+        { "title": "PostgreSQL Official Tutorial", "url": "https://www.postgresql.org/docs/current/tutorial.html", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "MySQL": {
+      "level": "intermediate",
+      "estimated_hours": 12,
+      "prerequisites": ["SQL"],
+      "exercise": "Create indexed relational tables and write stored reporting views in MySQL.",
+      "resources": [
+        { "title": "MySQL Official Documentation", "url": "https://dev.mysql.com/doc/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "MongoDB": {
+      "level": "intermediate",
+      "estimated_hours": 14,
+      "prerequisites": [],
+      "exercise": "Model a user-scoped document collection with compound indexes and aggregation pipelines.",
+      "resources": [
+        { "title": "MongoDB Official Manual", "url": "https://www.mongodb.com/docs/manual/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Redis": {
+      "level": "intermediate",
+      "estimated_hours": 10,
+      "prerequisites": ["REST API"],
+      "exercise": "Implement bounded TTL caching and simple rate limiting backed by Redis.",
+      "resources": [
+        { "title": "Redis Official Documentation", "url": "https://redis.io/docs/latest/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Excel": {
+      "level": "beginner",
+      "estimated_hours": 12,
+      "prerequisites": [],
+      "exercise": "Create a clean sales workbook using XLOOKUP, pivot tables, slicers, and conditional formatting.",
+      "resources": [
+        { "title": "Microsoft Excel Help & Learning", "url": "https://support.microsoft.com/en-us/excel", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Statistics": {
+      "level": "beginner",
+      "estimated_hours": 22,
+      "prerequisites": [],
+      "exercise": "Compute confidence intervals, correlation, and a hypothesis test on a public dataset.",
+      "resources": [
+        { "title": "Khan Academy — Statistics & Probability", "url": "https://www.khanacademy.org/math/statistics-probability", "type": "Free Course" }
+      ],
+      "certifications": []
+    },
+    "Data Cleaning": {
+      "level": "beginner",
+      "estimated_hours": 10,
+      "prerequisites": ["Python"],
+      "exercise": "Audit a messy CSV for duplicates, missingness, outliers, and inconsistent date formats.",
+      "resources": [
+        { "title": "pandas User Guide", "url": "https://pandas.pydata.org/docs/user_guide/index.html", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Data Analysis": {
+      "level": "beginner",
+      "estimated_hours": 16,
+      "prerequisites": ["SQL", "Statistics"],
+      "exercise": "Produce a 1-page exploratory data analysis notebook answering 5 concrete business questions.",
+      "resources": [
+        { "title": "pandas Official Documentation", "url": "https://pandas.pydata.org/docs/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Data Visualization": {
+      "level": "intermediate",
+      "estimated_hours": 12,
+      "prerequisites": ["Data Analysis"],
+      "exercise": "Design 4 readable charts with clear titles, units, labels, and zero misleading axes.",
+      "resources": [
+        { "title": "Matplotlib Official Tutorials", "url": "https://matplotlib.org/stable/tutorials/index.html", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Power BI": {
+      "level": "intermediate",
+      "estimated_hours": 20,
+      "prerequisites": ["SQL", "Excel"],
+      "exercise": "Build an interactive multi-page dashboard with DAX measures and star-schema relationships.",
+      "resources": [
+        { "title": "Microsoft Learn — Power BI", "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi", "type": "Free Training" }
+      ],
+      "certifications": [
+        { "title": "Microsoft Certified: Power BI Data Analyst Associate (PL-300)", "issuer": "Microsoft", "url": "https://learn.microsoft.com/en-us/credentials/certifications/data-analyst-associate/" }
+      ]
+    },
+    "Tableau": {
+      "level": "intermediate",
+      "estimated_hours": 18,
+      "prerequisites": ["SQL", "Excel"],
+      "exercise": "Publish an executive KPI story dashboard using calculated fields and interactive filters.",
+      "resources": [
+        { "title": "Tableau Public & Help Docs", "url": "https://help.tableau.com/current/pro/desktop/en-us/default.htm", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "ETL": {
+      "level": "intermediate",
+      "estimated_hours": 18,
+      "prerequisites": ["SQL", "Python"],
+      "exercise": "Write an idempotent Extract-Transform-Load pipeline with schema checks and row-count logs.",
+      "resources": [
+        { "title": "PostgreSQL Documentation", "url": "https://www.postgresql.org/docs/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Pandas": {
+      "level": "beginner",
+      "estimated_hours": 14,
+      "prerequisites": ["Python"],
+      "exercise": "Perform groupby aggregations, joins, resampling, and missing-value imputation on a dataset.",
+      "resources": [
+        { "title": "pandas Official Getting Started", "url": "https://pandas.pydata.org/docs/getting_started/index.html", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "NumPy": {
+      "level": "beginner",
+      "estimated_hours": 12,
+      "prerequisites": ["Python"],
+      "exercise": "Implement vectorized matrix operations and cosine similarity without Python loops.",
+      "resources": [
+        { "title": "NumPy Official Learn Guide", "url": "https://numpy.org/learn/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Matplotlib": {
+      "level": "beginner",
+      "estimated_hours": 8,
+      "prerequisites": ["Python", "NumPy"],
+      "exercise": "Plot historical vs. forecast time-series lines with shaded uncertainty bands.",
+      "resources": [
+        { "title": "Matplotlib Official Docs", "url": "https://matplotlib.org/stable/index.html", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Seaborn": {
+      "level": "beginner",
+      "estimated_hours": 8,
+      "prerequisites": ["Matplotlib", "Pandas"],
+      "exercise": "Visualize distributions, correlation heatmaps, and categorical boxplots cleanly.",
+      "resources": [
+        { "title": "Seaborn Official Tutorial", "url": "https://seaborn.pydata.org/tutorial.html", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Scikit-learn": {
+      "level": "intermediate",
+      "estimated_hours": 24,
+      "prerequisites": ["Python", "Pandas", "NumPy", "Statistics"],
+      "exercise": "Build a Leak-free Pipeline comparing baseline, Ridge/Logistic, and Random Forest on CV splits.",
+      "resources": [
+        { "title": "scikit-learn Official User Guide", "url": "https://scikit-learn.org/stable/user_guide.html", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Machine Learning": {
+      "level": "intermediate",
+      "estimated_hours": 30,
+      "prerequisites": ["Python", "Statistics", "Scikit-learn"],
+      "exercise": "Evaluate a classification/regression problem with proper holdout metrics and error analysis.",
+      "resources": [
+        { "title": "scikit-learn Official Tutorials", "url": "https://scikit-learn.org/stable/tutorial/index.html", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Deep Learning": {
+      "level": "advanced",
+      "estimated_hours": 35,
+      "prerequisites": ["Machine Learning", "NumPy"],
+      "exercise": "Train and evaluate a small neural network with early stopping and loss/metric tracking.",
+      "resources": [
+        { "title": "PyTorch Official Tutorials", "url": "https://pytorch.org/tutorials/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "PyTorch": {
+      "level": "advanced",
+      "estimated_hours": 26,
+      "prerequisites": ["Python", "NumPy", "Deep Learning"],
+      "exercise": "Build a custom Dataset, DataLoader, training loop, and CPU inference script.",
+      "resources": [
+        { "title": "PyTorch Official Documentation", "url": "https://pytorch.org/docs/stable/index.html", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "TensorFlow": {
+      "level": "advanced",
+      "estimated_hours": 24,
+      "prerequisites": ["Python", "NumPy", "Deep Learning"],
+      "exercise": "Train a Keras sequential model, export it, and run evaluation on a held-out split.",
+      "resources": [
+        { "title": "TensorFlow Official Tutorials", "url": "https://www.tensorflow.org/tutorials", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "NLP": {
+      "level": "advanced",
+      "estimated_hours": 26,
+      "prerequisites": ["Python", "Machine Learning"],
+      "exercise": "Compare TF-IDF baseline vs. pretrained embeddings on a text classification/retrieval task.",
+      "resources": [
+        { "title": "Hugging Face NLP Documentation", "url": "https://huggingface.co/learn/nlp-course/chapter1/1", "type": "Free Course" }
+      ],
+      "certifications": []
+    },
+    "Keras": {
+      "level": "intermediate",
+      "estimated_hours": 14,
+      "prerequisites": ["Python", "Deep Learning"],
+      "exercise": "Build a tabular or text classifier using Keras Functional API.",
+      "resources": [
+        { "title": "Keras Official Guides", "url": "https://keras.io/guides/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "OpenCV": {
+      "level": "intermediate",
+      "estimated_hours": 18,
+      "prerequisites": ["Python", "NumPy"],
+      "exercise": "Implement an image preprocessing pipeline (resize, threshold, contour/edge detection).",
+      "resources": [
+        { "title": "OpenCV Official Documentation", "url": "https://docs.opencv.org/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Computer Vision": {
+      "level": "advanced",
+      "estimated_hours": 28,
+      "prerequisites": ["Deep Learning", "OpenCV"],
+      "exercise": "Fine-tune a lightweight pretrained vision backbone and inspect confusion matrix errors.",
+      "resources": [
+        { "title": "PyTorch Vision Tutorials", "url": "https://pytorch.org/tutorials/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Linux": {
+      "level": "beginner",
+      "estimated_hours": 16,
+      "prerequisites": [],
+      "exercise": "Practice permissions, processes, logs, grep/awk, SSH, and systemd service inspection.",
+      "resources": [
+        { "title": "Linux Foundation Free Training", "url": "https://training.linuxfoundation.org/resources/", "type": "Free Training" }
+      ],
+      "certifications": []
+    },
+    "Bash": {
+      "level": "beginner",
+      "estimated_hours": 10,
+      "prerequisites": ["Linux"],
+      "exercise": "Write a safe backup/health-check shell script with exit codes and argument validation.",
+      "resources": [
+        { "title": "GNU Bash Manual", "url": "https://www.gnu.org/software/bash/manual/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Docker": {
+      "level": "intermediate",
+      "estimated_hours": 16,
+      "prerequisites": ["Linux"],
+      "exercise": "Containerize a Python/Node web app with a minimal multi-stage Dockerfile and .dockerignore.",
+      "resources": [
+        { "title": "Docker Official Get Started", "url": "https://docs.docker.com/get-started/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Kubernetes": {
+      "level": "advanced",
+      "estimated_hours": 28,
+      "prerequisites": ["Docker", "Linux"],
+      "exercise": "Write Deployment, Service, ConfigMap, and readiness probe manifests in a local cluster.",
+      "resources": [
+        { "title": "Kubernetes Official Documentation", "url": "https://kubernetes.io/docs/home/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "CI/CD": {
+      "level": "intermediate",
+      "estimated_hours": 14,
+      "prerequisites": ["Git", "Linux"],
+      "exercise": "Set up automated test + build + lint checks on pull requests using GitHub Actions.",
+      "resources": [
+        { "title": "GitHub Actions Official Docs", "url": "https://docs.github.com/en/actions", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Jenkins": {
+      "level": "intermediate",
+      "estimated_hours": 16,
+      "prerequisites": ["CI/CD", "Docker"],
+      "exercise": "Create a declarative Jenkinsfile running build, test, and container image stages.",
+      "resources": [
+        { "title": "Jenkins Official Documentation", "url": "https://www.jenkins.io/doc/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Terraform": {
+      "level": "advanced",
+      "estimated_hours": 18,
+      "prerequisites": ["Linux", "AWS"],
+      "exercise": "Write reusable Terraform modules with variables, outputs, and remote state config.",
+      "resources": [
+        { "title": "HashiCorp Terraform Tutorials", "url": "https://developer.hashicorp.com/terraform/tutorials", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "AWS": {
+      "level": "intermediate",
+      "estimated_hours": 28,
+      "prerequisites": ["Linux"],
+      "exercise": "Configure least-privilege IAM, S3 bucket policies, and deploy a sample web service.",
+      "resources": [
+        { "title": "AWS Skill Builder / Digital Training", "url": "https://aws.amazon.com/training/digital/", "type": "Free Training" }
+      ],
+      "certifications": [
+        { "title": "AWS Certified Cloud Practitioner", "issuer": "Amazon Web Services", "url": "https://aws.amazon.com/certification/certified-cloud-practitioner/" }
+      ]
+    },
+    "Azure": {
+      "level": "intermediate",
+      "estimated_hours": 24,
+      "prerequisites": ["Linux"],
+      "exercise": "Deploy an App Service backed by managed storage and configure RBAC permissions.",
+      "resources": [
+        { "title": "Microsoft Learn — Azure", "url": "https://learn.microsoft.com/en-us/azure/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Google Cloud": {
+      "level": "intermediate",
+      "estimated_hours": 24,
+      "prerequisites": ["Linux"],
+      "exercise": "Deploy a containerized API on Cloud Run with IAM least-privilege service accounts.",
+      "resources": [
+        { "title": "Google Cloud Official Docs", "url": "https://cloud.google.com/docs", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Nginx": {
+      "level": "intermediate",
+      "estimated_hours": 10,
+      "prerequisites": ["Linux"],
+      "exercise": "Configure Nginx as a reverse proxy with security headers, gzip, and request size limits.",
+      "resources": [
+        { "title": "Nginx Official Documentation", "url": "https://nginx.org/en/docs/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    },
+    "Compliance": {
+      "level": "intermediate",
+      "estimated_hours": 14,
+      "prerequisites": [],
+      "exercise": "Complete a web-app OWASP Top 10 checklist mapping each finding to remediation steps.",
+      "resources": [
+        { "title": "OWASP Top Ten Project", "url": "https://owasp.org/www-project-top-ten/", "type": "Official Docs" }
+      ],
+      "certifications": []
+    }
+  }
+}
