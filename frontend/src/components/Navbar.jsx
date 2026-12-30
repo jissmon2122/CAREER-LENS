@@ -64,6 +64,11 @@ const Navbar = () => {
                 </NavLink>
               </li>
               <li>
+                <NavLink to="/dashboard/careers" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                  Careers
+                </NavLink>
+              </li>
+              <li>
                 <NavLink to="/dashboard/skill-demand" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
                   Skill Demand
                 </NavLink>

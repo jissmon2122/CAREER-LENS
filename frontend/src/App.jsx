@@ -16,6 +16,7 @@ import LearningRoadmapPage from './pages/LearningRoadmapPage';
 import SkillDemandPage from './pages/SkillDemandPage';
 import LiveJobSearchPage from './pages/LiveJobSearchPage';
 import SalaryPredictionPage from './pages/SalaryPredictionPage';
+import CareerRecommendationsPage from './pages/CareerRecommendationsPage';
 
 function App() {
   return (
@@ -80,6 +81,15 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <SkillDemandPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/dashboard/careers"
+                element={
+                  <ProtectedRoute>
+                    <CareerRecommendationsPage />
                   </ProtectedRoute>
                 }
               />

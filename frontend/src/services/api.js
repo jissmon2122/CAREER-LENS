@@ -290,4 +290,19 @@ export const salaryAPI = {
   },
 };
 
+export const careerAPI = {
+  getRoles: async () => {
+    const response = await api.get('/careers/roles');
+    return response.data;
+  },
+  getRecommendations: async (method = 'hybrid') => {
+    const response = await api.get(`/careers/recommendations?method=${encodeURIComponent(method)}`);
+    return response.data;
+  },
+  getHistory: async () => {
+    const response = await api.get('/careers/history');
+    return response.data;
+  },
+};
+
 export default api;

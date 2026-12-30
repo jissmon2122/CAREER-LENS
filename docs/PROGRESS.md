@@ -25,10 +25,17 @@
   - Updated `frontend/src/services/api.js`, `frontend/src/pages/ResumeUpload.jsx`, `frontend/src/pages/Dashboard.jsx` (`.pdf,.docx` upload, traceable skill evidence, missing sections, weak bullet feedback, delete resume button).
   - Added `backend/scripts/evaluate_resume_extraction.py` and `backend/datasets/resume_eval_format.md` (P/R/F1/time comparison; **never fabricates labels**).
   - Verified with `backend/test_module1_resume_intelligence.py` (**5/5 passed in 13.615s**, isolated from live Atlas) and `frontend` `npm run build` (`398.56 kB`, 6.31s).
+- **Module 2: Multi-Career Recommendation Engine (MVP)**:
+  - Added `backend/app/data/career_roles.json` (10 canonical roles with differentiator, core, preferred, and transferable skills, qualifications, and development steps).
+  - Added `backend/app/models/career_recommendation.py` (`career_recommendations` collection with in-memory fallback, scoped per user).
+  - Added `backend/app/services/career_recommendation_service.py` implementing & comparing `hybrid`, `skill_overlap` (role-weighted with generic-skill guard), `tfidf`, `bm25`, and `sbert` (re-normalizes cleanly when Sentence-BERT is not loaded in RAM). Returns top 5 roles with score breakdown, matched/missing/transferable skills, verbatim resume evidence, and disclaimer.
+  - Added `backend/app/routes/careers.py` (`GET /api/careers/roles`, `GET /api/careers/recommendations`, `GET /api/careers/history`) registered in `backend/app/__init__.py`.
+  - Added `backend/scripts/evaluate_career_recommendations.py` and `backend/datasets/career_eval_format.md` (Precision@5, Recall@5, NDCG@5, MAP@5 on human-labelled data only — **never fabricates labels**).
+  - Added `frontend/src/pages/CareerRecommendationsPage.jsx` at `/dashboard/careers` and wired `careerAPI` in `api.js`, `App.jsx`, and `Navbar.jsx`.
+  - Verified with `backend/test_module2_career_recommendations.py` (**4/4 passed in 9.175s**, including anti-Python-false-positive test) and `frontend` `npm run build` (`408.73 kB`, 4.17s).
 
 ## Pending
 - **Phase I Medium/Low cleanups** (optional before or alongside Phase II): fix `evaluation.py` fake `n<4` metrics, `preprocessing.py` silent `"2026-09"` date fallback, `UserJobActionModel` offline crash, `/match` Tamil Nadu vs `WORLDWIDE` mismatch, `admin.py` 6M vs 36M forecast schema conflict, `/skills/acquire` validation/cache/evidence separation, Google OAuth access-token audience check, raw `str(e)` error responses, `POST /api/jobs/action` enum validation, doc drift (`README.md`, `DEPLOYMENT.md`, `.env.example`), unused models (`skills`, `user_skills`, `job_skills`).
-- **Module 2: Multi-Career Recommendation Engine** (top 5 roles, TF-IDF / BM25 / skill overlap / SBERT / hybrid comparison + anti-Python-false-positive test).
 - **Module 3: Adaptive AI Learning Roadmap** (prerequisite DAG, topological sort, curated verified resource JSON).
 - **Module 4: Advanced Skill-Demand Forecasting** (dataset audit first → stop for approval → chronological backtesting, MAE/RMSE/MASE/sMAPE).
 - **Tier 3 & 4:** Mock Interview, Salary Intelligence (needs real dataset), Explainable Career Advisor, Career Twin, What-If Simulator, Skill Proof, Placement Drive Intelligence, Application Analyzer, Daily Missions, Skill Drift, Communication Coach, Peer Benchmarking (cohort ≥ 10), Opportunity Agent, CareerLens AI Mentor.
@@ -39,4 +46,4 @@
 - `JOOBLE_API_KEY`, `INDIANAPI_API_KEY`, and any LLM API key not configured locally.
 
 ## Next Step
-Start **Module 2: Multi-Career Recommendation Engine** (TF-IDF, BM25, skill overlap, Sentence-BERT, weighted hybrid returning top 5 roles with score breakdown, matched/missing/transferable skills, resume evidence, anti-Python-false-positive test, and human-labelled eval script).
+Start **Module 3: Adaptive AI Learning Roadmap** (skill prerequisite DAG + topological sorting, adaptive recalculation on skill completion or low assessment score, curated JSON of verified resource links only).

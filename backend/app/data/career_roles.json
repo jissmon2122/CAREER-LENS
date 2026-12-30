@@ -1,0 +1,162 @@
+[
+  {
+    "role_id": "software_developer",
+    "title": "Software Developer",
+    "domain": "Software Engineering",
+    "description": "Designs, develops, tests, and maintains scalable web, mobile, and backend software applications using modern programming languages, APIs, databases, and version control workflows.",
+    "core_skills": ["Python", "Java", "JavaScript", "TypeScript", "SQL", "Git", "REST API", "Node.js", "React", "Flask", "Django"],
+    "differentiator_skills": ["REST API", "React", "Node.js", "Django", "Flask", "Java", "JavaScript", "TypeScript", "GraphQL", "HTML", "CSS"],
+    "preferred_skills": ["Docker", "PostgreSQL", "MongoDB", "Redis", "CI/CD", "Linux", "AWS", "Postman"],
+    "transferable_skills": ["Problem Solving", "Teamwork", "Communication", "Git", "GitHub"],
+    "required_qualifications": "Bachelor's degree in Computer Science, Software Engineering, IT, or equivalent project portfolio demonstrating software design and coding.",
+    "development_steps": [
+      "Master data structures, algorithms, and one primary backend or full-stack language.",
+      "Build and deploy at least two end-to-end applications with REST APIs, database persistence, and automated tests.",
+      "Practice Git collaboration, debugging, and system design fundamentals."
+    ]
+  },
+  {
+    "role_id": "data_analyst",
+    "title": "Data Analyst",
+    "domain": "Data & Analytics",
+    "description": "Cleans, queries, visualizes, and interprets structured business datasets using SQL, spreadsheets, BI dashboards, and statistical summaries to answer business questions and guide stakeholders.",
+    "core_skills": ["SQL", "Excel", "Power BI", "Tableau", "Statistics", "Data Visualization", "Data Cleaning", "Data Analysis"],
+    "differentiator_skills": ["Power BI", "Tableau", "Excel", "Data Visualization", "Data Cleaning", "Data Analysis", "ETL", "Data Mining"],
+    "preferred_skills": ["Python", "Pandas", "MySQL", "PostgreSQL", "Google Analytics", "Communication"],
+    "transferable_skills": ["Python", "SQL", "Statistics", "Communication", "Problem Solving"],
+    "required_qualifications": "Bachelor's degree in Data Science, Statistics, Economics, Computer Science, Commerce, or equivalent analytics portfolio.",
+    "development_steps": [
+      "Build strong SQL querying skills (joins, window functions, CTEs, aggregations).",
+      "Create interactive Power BI or Tableau dashboards backed by real public datasets.",
+      "Practice translating numerical findings into concise business recommendations."
+    ]
+  },
+  {
+    "role_id": "data_scientist",
+    "title": "Data Scientist",
+    "domain": "Data Science & AI",
+    "description": "Applies statistical inference, exploratory data analysis, feature engineering, predictive modeling, and machine learning experimentation to extract insights and build forecasting or classification models.",
+    "core_skills": ["Python", "SQL", "Statistics", "Pandas", "NumPy", "Scikit-learn", "Machine Learning", "Data Visualization", "Matplotlib"],
+    "differentiator_skills": ["Scikit-learn", "Statistics", "Pandas", "NumPy", "Data Mining", "Seaborn", "Matplotlib", "R", "Data Science"],
+    "preferred_skills": ["Deep Learning", "TensorFlow", "PyTorch", "NLP", "SQL", "PostgreSQL", "Jupyter", "Docker"],
+    "transferable_skills": ["Python", "SQL", "Data Analysis", "Problem Solving", "Communication"],
+    "required_qualifications": "Bachelor's or Master's in Data Science, Statistics, Mathematics, Computer Science, or demonstrated predictive modeling projects.",
+    "development_steps": [
+      "Strengthen probability, hypothesis testing, regression, and experimental design.",
+      "Build end-to-end modeling pipelines with proper train/validation/test splits and error analysis.",
+      "Document assumptions, feature importance, and limitations for non-technical audiences."
+    ]
+  },
+  {
+    "role_id": "ai_engineer",
+    "title": "AI Engineer",
+    "domain": "Artificial Intelligence",
+    "description": "Designs, fine-tunes, evaluates, and deploys applied artificial intelligence systems including deep neural networks, natural language processing, computer vision, embeddings, and production inference services.",
+    "core_skills": ["Python", "Deep Learning", "Machine Learning", "PyTorch", "TensorFlow", "NLP", "Computer Vision", "Keras", "OpenCV"],
+    "differentiator_skills": ["Deep Learning", "NLP", "PyTorch", "TensorFlow", "Computer Vision", "Keras", "OpenCV"],
+    "preferred_skills": ["Docker", "REST API", "Flask", "AWS", "Linux", "Git", "NumPy", "Pandas", "Scikit-learn"],
+    "transferable_skills": ["Python", "Git", "Docker", "Linux", "Problem Solving"],
+    "required_qualifications": "Bachelor's or Master's in AI, Computer Science, Data Science, or equivalent deployed deep learning / NLP portfolio.",
+    "development_steps": [
+      "Deepen understanding of neural architectures, pretrained transformers, embeddings, and evaluation metrics.",
+      "Serve models safely behind APIs with latency/memory profiling and error monitoring.",
+      "Run systematic ablation experiments and document failure cases honestly."
+    ]
+  },
+  {
+    "role_id": "ml_engineer",
+    "title": "Machine Learning Engineer",
+    "domain": "Artificial Intelligence & MLOps",
+    "description": "Bridges machine learning research and production software engineering by building reproducible training pipelines, feature stores, model registries, evaluation harnesses, and scalable serving APIs.",
+    "core_skills": ["Python", "Machine Learning", "Scikit-learn", "PyTorch", "TensorFlow", "Docker", "CI/CD", "Linux", "Git"],
+    "differentiator_skills": ["Machine Learning", "Scikit-learn", "PyTorch", "TensorFlow", "Deep Learning", "Docker", "Kubernetes", "CI/CD"],
+    "preferred_skills": ["AWS", "Azure", "Google Cloud", "REST API", "PostgreSQL", "NumPy", "Pandas", "Bash"],
+    "transferable_skills": ["Python", "Git", "Docker", "Linux", "SQL"],
+    "required_qualifications": "Bachelor's degree in Computer Science, AI/ML, Engineering, or equivalent experience deploying ML models into production.",
+    "development_steps": [
+      "Automate data validation, reproducible model training, and chronological/cross-validated evaluation.",
+      "Containerize inference pipelines with Docker and expose versioned REST APIs.",
+      "Learn monitoring for latency, memory footprint, and data/model drift."
+    ]
+  },
+  {
+    "role_id": "business_analyst",
+    "title": "Business Analyst",
+    "domain": "Business & Strategy",
+    "description": "Elicits business requirements, analyzes operational workflows, interprets KPIs, prepares stakeholder documentation, and bridges business teams with technical implementation teams.",
+    "core_skills": ["Excel", "SQL", "Data Analysis", "Communication", "Jira", "Market Research", "Power BI"],
+    "differentiator_skills": ["Excel", "Market Research", "Jira", "Process Optimization", "Power BI", "Tableau"],
+    "preferred_skills": ["Tableau", "Statistics", "Data Visualization", "Google Analytics", "CRM", "Agile"],
+    "transferable_skills": ["Communication", "Problem Solving", "Teamwork", "Leadership", "SQL"],
+    "required_qualifications": "Bachelor's degree in Business, Economics, Commerce, Engineering, or equivalent analytical project experience.",
+    "development_steps": [
+      "Practice writing clear BRDs/PRDs, user stories, and process-flow diagrams.",
+      "Strengthen Excel modeling (pivot tables, lookups) and foundational SQL reporting.",
+      "Build case studies quantifying operational bottlenecks and proposed solutions."
+    ]
+  },
+  {
+    "role_id": "bi_analyst",
+    "title": "Business Intelligence Analyst",
+    "domain": "Data & Analytics",
+    "description": "Builds enterprise reporting layers, ETL pipelines, star-schema data models, and executive Power BI or Tableau dashboards delivering trusted recurring KPIs across departments.",
+    "core_skills": ["SQL", "Power BI", "Tableau", "ETL", "Data Visualization", "Excel", "PostgreSQL", "MySQL"],
+    "differentiator_skills": ["Power BI", "Tableau", "ETL", "Data Visualization", "SQL", "Oracle", "PostgreSQL"],
+    "preferred_skills": ["Python", "Data Cleaning", "Data Analysis", "Statistics", "AWS", "Google Cloud"],
+    "transferable_skills": ["SQL", "Excel", "Python", "Communication", "Problem Solving"],
+    "required_qualifications": "Bachelor's degree in IT, Computer Science, Analytics, Business, or equivalent BI dashboard portfolio.",
+    "development_steps": [
+      "Master relational data modeling (facts, dimensions, star schemas) and advanced SQL.",
+      "Publish multi-page interactive dashboards in Power BI or Tableau with documented metric definitions.",
+      "Build automated ETL workflows ensuring data quality and refresh reliability."
+    ]
+  },
+  {
+    "role_id": "cloud_engineer",
+    "title": "Cloud Engineer",
+    "domain": "Cloud & Infrastructure",
+    "description": "Architects, provisions, secures, and optimizes cloud infrastructure, networking, identity permissions, serverless workloads, and infrastructure-as-code deployments across AWS, Azure, or Google Cloud.",
+    "core_skills": ["AWS", "Azure", "Google Cloud", "Linux", "Docker", "Terraform", "Kubernetes", "CI/CD"],
+    "differentiator_skills": ["AWS", "Azure", "Google Cloud", "GCP", "Terraform", "Ansible", "Kubernetes", "Nginx"],
+    "preferred_skills": ["Python", "Bash", "Git", "PostgreSQL", "MongoDB", "Redis", "Jenkins"],
+    "transferable_skills": ["Linux", "Docker", "Git", "Python", "Problem Solving"],
+    "required_qualifications": "Bachelor's degree in Computer Science, IT, Networking, or equivalent hands-on cloud lab/deployment portfolio.",
+    "development_steps": [
+      "Gain practical fluency in IAM, VPC networking, compute, storage, and billing controls on one major cloud.",
+      "Provision reproducible environments using Terraform or infrastructure-as-code.",
+      "Containerize and deploy a multi-service application with monitoring and least-privilege access."
+    ]
+  },
+  {
+    "role_id": "devops_engineer",
+    "title": "DevOps Engineer",
+    "domain": "Cloud & Infrastructure",
+    "description": "Builds automated CI/CD release pipelines, container orchestration platforms, observability stacks, infrastructure automation, and reliable deployment workflows supporting engineering teams.",
+    "core_skills": ["Docker", "Kubernetes", "CI/CD", "Jenkins", "Linux", "Bash", "Terraform", "Git", "AWS"],
+    "differentiator_skills": ["CI/CD", "Jenkins", "Kubernetes", "Docker", "Terraform", "Ansible", "Nginx", "Bash", "Linux"],
+    "preferred_skills": ["Python", "Azure", "Google Cloud", "GitHub", "Jira", "REST API"],
+    "transferable_skills": ["Linux", "Git", "Docker", "Python", "Problem Solving"],
+    "required_qualifications": "Bachelor's degree in Computer Science, IT, or equivalent automation and deployment project portfolio.",
+    "development_steps": [
+      "Build automated CI/CD pipelines running linting, tests, container builds, and safe rollbacks.",
+      "Learn Linux administration, shell scripting, reverse proxies (Nginx), and log monitoring.",
+      "Deploy containerized apps using Docker Compose and practice Kubernetes fundamentals."
+    ]
+  },
+  {
+    "role_id": "cybersecurity_analyst",
+    "title": "Cybersecurity Analyst",
+    "domain": "Security",
+    "description": "Monitors networks and applications for threats, assesses security vulnerabilities, enforces compliance and least-privilege access controls, investigates incidents, and hardens cloud/software systems.",
+    "core_skills": ["Linux", "Compliance", "Bash", "Python", "AWS", "Nginx", "Git"],
+    "differentiator_skills": ["Compliance", "Linux", "Bash", "Nginx", "Contract Drafting"],
+    "preferred_skills": ["Docker", "Azure", "Google Cloud", "SQL", "REST API", "CI/CD", "Communication"],
+    "transferable_skills": ["Linux", "Python", "Problem Solving", "Communication", "Documentation"],
+    "required_qualifications": "Bachelor's degree in Cybersecurity, Computer Science, IT, or equivalent security lab/CTF practice portfolio.",
+    "development_steps": [
+      "Build strong networking (TCP/IP, HTTP, DNS, TLS), Linux, and OWASP Top 10 fundamentals.",
+      "Practice log analysis, vulnerability scanning, and incident documentation in legal sandbox labs.",
+      "Learn authentication/authorization hardening (JWT, OAuth2, RBAC, secrets management)."
+    ]
+  }
+]
