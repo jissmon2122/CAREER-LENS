@@ -92,6 +92,10 @@ def create_app():
     from app.routes.salary import salary_bp
     from app.routes.careers import careers_bp
     from app.routes.adaptive_roadmap import adaptive_roadmap_bp
+    from app.routes.interview import interview_bp
+    from app.routes.career_twin import career_twin_bp
+    from app.routes.placement import placement_bp
+    from app.routes.career_ops import career_ops_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(resume_bp)
@@ -104,6 +108,10 @@ def create_app():
     app.register_blueprint(salary_bp)
     app.register_blueprint(careers_bp)
     app.register_blueprint(adaptive_roadmap_bp)
+    app.register_blueprint(interview_bp)
+    app.register_blueprint(career_twin_bp)
+    app.register_blueprint(placement_bp)
+    app.register_blueprint(career_ops_bp)
 
     # Liveness Endpoints: Returns 200 immediately if process is alive
     @app.route('/health/live', methods=['GET'])

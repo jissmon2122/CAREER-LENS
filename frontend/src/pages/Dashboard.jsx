@@ -219,6 +219,22 @@ const Dashboard = () => {
         </div>
       )}
 
+      {/* CareerLens 2.0 Quick Navigation Hub */}
+      <div className="glass-card" style={{ marginBottom: '1.75rem', padding: '1rem 1.25rem' }}>
+        <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--primary)', marginBottom: '0.65rem' }}>
+          CareerLens 2.0 Modules
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
+          <Link to="/dashboard/careers" className="btn btn-secondary" style={{ fontSize: '0.84rem', padding: '0.45rem 0.85rem' }}>Career Matches</Link>
+          <Link to="/dashboard/adaptive-roadmap" className="btn btn-secondary" style={{ fontSize: '0.84rem', padding: '0.45rem 0.85rem' }}>Adaptive Roadmap</Link>
+          <Link to="/dashboard/mock-interview" className="btn btn-secondary" style={{ fontSize: '0.84rem', padding: '0.45rem 0.85rem' }}>Mock Interview &amp; Coach</Link>
+          <Link to="/dashboard/employability" className="btn btn-secondary" style={{ fontSize: '0.84rem', padding: '0.45rem 0.85rem' }}>Employability &amp; Career Twin</Link>
+          <Link to="/dashboard/placement" className="btn btn-secondary" style={{ fontSize: '0.84rem', padding: '0.45rem 0.85rem' }}>Placement Intelligence</Link>
+          <Link to="/dashboard/career-hub" className="btn btn-secondary" style={{ fontSize: '0.84rem', padding: '0.45rem 0.85rem' }}>Applications, Missions &amp; Drift</Link>
+          <Link to="/dashboard/mentor" className="btn btn-primary" style={{ fontSize: '0.84rem', padding: '0.45rem 0.85rem' }}>CareerLens AI Mentor</Link>
+        </div>
+      </div>
+
       {/* Main Layout Grid */}
       <div className="dashboard-grid" style={{ padding: 0 }}>
         {/* Profile Card */}

@@ -73,6 +73,16 @@ const Navbar = () => {
                   Skill Demand
                 </NavLink>
               </li>
+              <li>
+                <NavLink to="/dashboard/career-hub" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                  Career Hub
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/dashboard/mentor" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                  Mentor AI
+                </NavLink>
+              </li>
               <li className="nav-user">
                 <span className="user-badge">
                   {user?.profile_picture ? (

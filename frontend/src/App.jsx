@@ -18,6 +18,11 @@ import LiveJobSearchPage from './pages/LiveJobSearchPage';
 import SalaryPredictionPage from './pages/SalaryPredictionPage';
 import CareerRecommendationsPage from './pages/CareerRecommendationsPage';
 import AdaptiveRoadmapPage from './pages/AdaptiveRoadmapPage';
+import MockInterviewPage from './pages/MockInterviewPage';
+import EmployabilityPage from './pages/EmployabilityPage';
+import PlacementPage from './pages/PlacementPage';
+import CareerHubPage from './pages/CareerHubPage';
+import MentorChatPage from './pages/MentorChatPage';
 
 function App() {
   return (
@@ -100,6 +105,51 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <AdaptiveRoadmapPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/dashboard/mock-interview"
+                element={
+                  <ProtectedRoute>
+                    <MockInterviewPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/dashboard/employability"
+                element={
+                  <ProtectedRoute>
+                    <EmployabilityPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/dashboard/placement"
+                element={
+                  <ProtectedRoute>
+                    <PlacementPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/dashboard/career-hub"
+                element={
+                  <ProtectedRoute>
+                    <CareerHubPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/dashboard/mentor"
+                element={
+                  <ProtectedRoute>
+                    <MentorChatPage />
                   </ProtectedRoute>
                 }
               />

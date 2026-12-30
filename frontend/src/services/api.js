@@ -320,4 +320,104 @@ export const adaptiveRoadmapAPI = {
   },
 };
 
+export const interviewAPI = {
+  createSession: async (roleId, category, count = 3) => {
+    const response = await api.post('/interview/sessions', { role_id: roleId, category, count });
+    return response.data;
+  },
+  submitAnswer: async (payload) => {
+    const response = await api.post('/interview/answer', payload);
+    return response.data;
+  },
+  getHistory: async () => {
+    const response = await api.get('/interview/history');
+    return response.data;
+  },
+  getCommunicationFeedback: async (mode, text) => {
+    const response = await api.post('/interview/communication-feedback', { mode, text });
+    return response.data;
+  },
+};
+
+export const careerTwinAPI = {
+  getTwin: async () => {
+    const response = await api.get('/career-twin');
+    return response.data;
+  },
+  updateTwin: async (payload) => {
+    const response = await api.put('/career-twin', payload);
+    return response.data;
+  },
+  deleteTwin: async () => {
+    const response = await api.delete('/career-twin');
+    return response.data;
+  },
+  simulateWhatIf: async (addSkills, targetRoleId) => {
+    const response = await api.post('/simulator/what-if', { add_skills: addSkills, target_role_id: targetRoleId });
+    return response.data;
+  },
+  getEmployabilitySummary: async (roleId = 'software_developer') => {
+    const response = await api.get(`/employability/summary?role_id=${encodeURIComponent(roleId)}`);
+    return response.data;
+  },
+  getSkillProof: async () => {
+    const response = await api.get('/skill-proof');
+    return response.data;
+  },
+};
+
+export const placementAPI = {
+  analyzeDrive: async (payload) => {
+    const response = await api.post('/placement/analyze', payload);
+    return response.data;
+  },
+  listDrives: async () => {
+    const response = await api.get('/placement/drives');
+    return response.data;
+  },
+};
+
+export const careerOpsAPI = {
+  listApplications: async () => {
+    const response = await api.get('/applications');
+    return response.data;
+  },
+  addApplication: async (payload) => {
+    const response = await api.post('/applications', payload);
+    return response.data;
+  },
+  deleteApplication: async (appId) => {
+    const response = await api.delete(`/applications/${encodeURIComponent(appId)}`);
+    return response.data;
+  },
+  getTodayMissions: async () => {
+    const response = await api.get('/missions/today');
+    return response.data;
+  },
+  completeMission: async (missionId) => {
+    const response = await api.post('/missions/complete', { mission_id: missionId });
+    return response.data;
+  },
+  getSkillDrift: async () => {
+    const response = await api.get('/skill-drift');
+    return response.data;
+  },
+  getPeerBenchmarking: async () => {
+    const response = await api.get('/benchmarking');
+    return response.data;
+  },
+  getOpportunityFeed: async () => {
+    const response = await api.get('/opportunity-agent/feed');
+    return response.data;
+  },
+  sendMentorMessage: async (message) => {
+    const response = await api.post('/mentor/chat', { message });
+    return response.data;
+  },
+  getMentorHistory: async () => {
+    const response = await api.get('/mentor/history');
+    return response.data;
+  },
+};
+
 export default api;

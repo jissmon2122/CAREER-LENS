@@ -12,7 +12,10 @@ class UserJobActionModel:
 
     @classmethod
     def get_collection(cls):
-        return Database.get_db()[cls.COLLECTION_NAME]
+        db = Database.get_db()
+        if db is None:
+            return None
+        return db[cls.COLLECTION_NAME]
 
     @classmethod
     def record_action(cls, user_id: str, job_id: str, action: str, notes: str = "") -> dict:
@@ -29,6 +32,9 @@ class UserJobActionModel:
             "updated_at": now_iso
         }
 
+        if collection is None:
+            return doc
+
         collection.update_one(
             {"user_id": str(user_id), "job_id": str(job_id)},
             {"$set": doc},
@@ -40,6 +46,8 @@ class UserJobActionModel:
     @classmethod
     def get_user_actions(cls, user_id: str) -> list:
         collection = cls.get_collection()
+        if collection is None:
+            return []
         cursor = collection.find({"user_id": str(user_id)}).sort("updated_at", -1)
         actions = []
         for item in cursor:
