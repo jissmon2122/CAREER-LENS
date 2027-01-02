@@ -246,3 +246,67 @@ def mentor_history():
     history = ChatHistoryModel.list_by_user(user_id, limit=30)
     history.reverse()
     return jsonify({"success": True, "data": {"history": history}}), 200
+
+
+# --- Feature 10 (Centralized): Personal Career Progress Tracker ---
+@career_ops_bp.route("/progress/overview", methods=["GET"])
+@jwt_required
+def get_progress_overview():
+    user_id = str(request.current_user.get("_id"))
+    from app.services.skill_proof_service import SkillProofService
+    from app.services.career_twin_service import CareerTwinService
+    from app.models.skill_proof import CertificateSubmissionModel, SkillAssessmentAttemptModel
+
+    analysis = _get_analysis(user_id)
+    sp = SkillProofService.build_unified_status(user_id, analysis)
+    progress = LearningProgressModel.get_user_progress(user_id)
+    assessments = AssessmentModel.get_user_assessments(user_id)
+    sp_attempts = SkillAssessmentAttemptModel.list_by_user(user_id, limit=50)
+    certs = CertificateSubmissionModel.list_by_user(user_id, limit=50)
+    interviews = InterviewAnswerModel.list_by_user(user_id, limit=50)
+    apps = ApplicationModel.list_by_user(user_id, limit=100)
+
+    top_recs = CareerRecommendationService.recommend(analysis or {"technical_skills": []}, method="hybrid", top_k=1)["recommendations"]
+    target_role = top_recs[0]["role_id"] if top_recs else "software_developer"
+    readiness = CareerTwinService.build_employability_summary(
+        analysis, progress, assessments, interviews, apps,
+        target_role_id=target_role,
+        skillproof_summary=sp.get("summary"),
+    )
+
+    # Reverse chronological interview scores for trend chart
+    interview_trend = [
+        {"label": f"Q{idx + 1}", "score": float(a.get("overall_score", 0)), "date": str(a.get("created_at", ""))[:10]}
+        for idx, a in enumerate(reversed(interviews[:12]))
+    ]
+    assessment_trend = [
+        {"label": f"{a.get('skill', '')[:6]} ({str(a.get('level', ''))[:3]})", "score": float(a.get("score_pct", 0)), "date": str(a.get("created_at", ""))[:10]}
+        for a in reversed(sp_attempts[:12])
+    ]
+
+    completed_roadmap = [p for p in progress if p.get("status") == "completed"]
+
+    return jsonify({
+        "success": True,
+        "data": {
+            "target_role": top_recs[0]["title"] if top_recs else "Software Developer",
+            "readiness_score": readiness["composite_practice_readiness"],
+            "readiness_components": readiness["components"],
+            "disclaimer": readiness["disclaimer"],
+            "counts": {
+                "resume_skills": len(analysis.get("technical_skills", [])),
+                "verified_skills": sp["summary"]["verified_count"],
+                "partially_verified_skills": sp["summary"]["partially_verified_count"],
+                "completed_roadmap_skills": len(completed_roadmap),
+                "skillproof_assessments_taken": len(sp_attempts),
+                "certificates_submitted": len(certs),
+                "mock_interview_answers": len(interviews),
+                "job_applications": len(apps),
+            },
+            "verified_coverage_pct": sp["summary"]["verified_coverage_pct"],
+            "status_distribution": sp["summary"]["by_status"],
+            "interview_trend": interview_trend,
+            "assessment_trend": assessment_trend,
+            "recommended_next_focus": readiness["recommended_next_focus"],
+        },
+    }), 200

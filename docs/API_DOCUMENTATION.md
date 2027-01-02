@@ -14,13 +14,27 @@ Protected routes require `Authorization: Bearer <JWT>`. Admin routes additionall
 - `POST /api/resume/upload` — PDF/DOCX upload (5 MB max, magic-byte check, UUID storage).
 - `GET /api/resume/my-resumes` — owner-scoped list.
 - `POST /api/resume/analyze/<resume_id>` — hybrid extraction with sentence evidence, missing sections, weak descriptions.
-- `GET /api/resume/analysis/<resume_id>` — fetch saved analysis.
+- `GET /api/resume/analysis/<resume_id>` — fetch saved analysis (includes `aspirational_mentions_excluded`).
+- `POST /api/resume/ats-match` — `{ job_description, resume_id? }` compares resume vs. pasted JD (matched/missing keywords, section feedback, formatting tips).
 - `DELETE /api/resume/<resume_id>` — owner-scoped resume + analysis deletion.
 
-## Career Recommendations (Module 2)
+## SkillProof Verification Engine (Feature 3)
+- `GET /api/skillproof/status` — unified 7-status verification matrix (`Resume Claimed`, `Evidence Submitted`, `Assessment Pending`, `Verified`, `Partially Verified`, `Not Verified`, `Verification Unavailable`) + excluded aspirational mentions.
+- `GET /api/skillproof/assessments` — catalog of Python, SQL, Machine Learning, and Power BI assessments across Beginner, Intermediate, and Advanced + user attempt history.
+- `GET /api/skillproof/assessments/<skill>/<level>` — quiz questions without answer keys.
+- `POST /api/skillproof/assessments/submit` — `{ skill, level, answers }` grades server-side, updates `skill_verifications`, and clears cached recommendations so job matching & readiness update immediately.
+- `POST /api/skillproof/certificates` — multipart file (`.pdf`/`.docx`/`.txt`) or JSON metadata; detects expired/suspicious/incomplete docs; never falsely claims issuer API verification.
+- `GET /api/skillproof/certificates` — owner-scoped submitted certificates.
+
+## Career Recommendations, Projects & Resources (Module 4 + Features 5–7)
 - `GET /api/careers/roles` — canonical role catalog.
 - `GET /api/careers/recommendations?method=hybrid|skill_overlap|tfidf|bm25|sbert` — returns top roles with score breakdowns, matched/missing/transferable skills, and resume evidence.
 - `GET /api/careers/history` — saved recommendation snapshots.
+- `GET /api/careers/projects?role_id=<id>` — curated practical portfolio projects with stages and suggested GitHub layout.
+- `GET /api/careers/resources?cost=all|free|paid&skill=<name>` — curated official docs & certifications separated into Free vs Paid Exam.
+
+## Progress Tracker (Feature 10)
+- `GET /api/progress/overview` — centralized counts, SkillProof verified coverage, readiness components, interview trend, and assessment trend.
 
 ## Adaptive Learning Roadmap (Module 3)
 - `GET /api/roadmap/adaptive/<role_id>?hours_per_week=8` — topologically sorted prerequisite DAG with dynamic unlocks, revision flags (`< 60%`), weekly/monthly plans, verified HTTPS resources.

@@ -146,6 +146,7 @@ def execute_resume_analysis_pipeline(resume: dict, user_id: str) -> dict:
         "soft_skills": soft_skills,
         "skill_evidence": intel.get("skill_evidence", []),
         "negated_mentions_excluded": intel.get("negated_mentions_excluded", []),
+        "aspirational_mentions_excluded": intel.get("aspirational_mentions_excluded", []),
         "achievements": intel.get("achievements", []),
         "missing_sections": intel.get("missing_sections", []),
         "weak_descriptions": intel.get("weak_descriptions", []),
@@ -334,3 +335,35 @@ def delete_resume(resume_id):
         "success": True,
         "message": "Resume and analysis deleted successfully."
     }), 200
+
+
+@resume_bp.route('/ats-match', methods=['POST'])
+@jwt_required
+def ats_match_against_jd():
+    """Feature 4: Compare the authenticated user's latest analyzed resume against a pasted job description."""
+    user_id = str(request.current_user.get("_id"))
+    data = request.get_json(silent=True) or {}
+    jd_text = str(data.get("job_description") or "").strip()
+    if not jd_text:
+        return jsonify({"success": False, "message": "Please paste a job description to analyze."}), 400
+    if len(jd_text) > 15000:
+        return jsonify({"success": False, "message": "Job description exceeds 15,000 characters."}), 400
+
+    resume_id = data.get("resume_id")
+    analysis = None
+    if resume_id:
+        doc = ResumeAnalysisModel.find_by_resume_id(str(resume_id))
+        if doc and str(doc.get("user_id")) == user_id:
+            analysis = ResumeAnalysisModel.to_json(doc)
+    else:
+        resumes = ResumeModel.find_by_user(user_id)
+        if resumes:
+            doc = ResumeAnalysisModel.find_by_resume_id(str(resumes[0].get("_id")))
+            if doc:
+                analysis = ResumeAnalysisModel.to_json(doc)
+
+    if not analysis or analysis.get("validation_status") != "VALID_RESUME":
+        return jsonify({"success": False, "message": "Please upload and analyze a valid resume first."}), 400
+
+    result = ResumeIntelligenceService.analyze_resume_vs_jd(analysis, jd_text)
+    return jsonify({"success": True, "data": result}), 200

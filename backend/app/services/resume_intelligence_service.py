@@ -40,6 +40,16 @@ _NEGATION_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Aspirational / future-intent phrases (e.g. "I want to learn Python", "planning to study AWS")
+# These must NOT be extracted as possessed skills.
+_ASPIRATIONAL_RE = re.compile(
+    r"\b(?:want(?:s|ed)?\s+to\s+learn|hop(?:e|es|ing)\s+to\s+learn|plan(?:s|ning)?\s+to\s+(?:learn|study|explore)|"
+    r"eager\s+to\s+learn|looking\s+to\s+learn|interested\s+in\s+learning|aim(?:s|ing)?\s+to\s+learn|"
+    r"intending\s+to\s+learn|would\s+like\s+to\s+learn|goal\s+is\s+to\s+learn|will\s+learn|keen\s+to\s+learn|"
+    r"wish(?:es)?\s+to\s+learn|yet\s+to\s+learn)\b",
+    re.IGNORECASE,
+)
+
 # Action verbs for bullet strength analysis
 _STRONG_ACTION_VERBS = {
     "built", "designed", "developed", "engineered", "implemented", "created", "automated",
@@ -187,6 +197,14 @@ class ResumeIntelligenceService:
         return False
 
     @classmethod
+    def _is_aspirational_match(cls, sentence: str, match_start: int) -> bool:
+        """Return True if the phrase before match_start expresses future intent to learn, not current skill."""
+        prefix = sentence[max(0, match_start - 70):match_start]
+        if _ASPIRATIONAL_RE.search(prefix):
+            return True
+        return False
+
+    @classmethod
     def extract_skills_contextual(cls, text: str) -> Dict[str, Any]:
         """
         Contextual skill extraction with normalised taxonomy & sentence-level evidence.
@@ -200,6 +218,7 @@ class ResumeIntelligenceService:
         tech_by_category: Dict[str, set] = {}
         soft_evidence: Dict[str, List[Dict[str, Any]]] = {}
         negated_mentions: List[Dict[str, str]] = []
+        aspirational_mentions: List[Dict[str, str]] = []
 
         for entry in sentences:
             sent_text = entry["text"]
@@ -218,6 +237,21 @@ class ResumeIntelligenceService:
                     })
                     continue
 
+                if cls._is_aspirational_match(sent_text, match.start()):
+                    aspirational_mentions.append({
+                        "skill": canonical,
+                        "section": section,
+                        "evidence": sent_text,
+                    })
+                    continue
+
+                if section in ("experience", "projects", "internships"):
+                    conf_source = "project_or_experience"
+                elif section == "certifications":
+                    conf_source = "certification"
+                else:
+                    conf_source = "resume_claimed"
+
                 evidence_item = {
                     "skill": canonical,
                     "category": category,
@@ -225,7 +259,7 @@ class ResumeIntelligenceService:
                     "section": section,
                     "evidence_sentence": sent_text,
                     "matched_term": match.group(0),
-                    "confidence_source": "section_context" if section in ("experience", "projects", "internships") else "direct_mention",
+                    "confidence_source": conf_source,
                 }
 
                 if kind == "technical":
@@ -244,11 +278,19 @@ class ResumeIntelligenceService:
 
         all_evidence = []
         for skill in sorted(tech_evidence.keys()):
+            sources = {e["confidence_source"] for e in tech_evidence[skill]}
+            if "project_or_experience" in sources:
+                strength = "project_or_experience"
+            elif "certification" in sources:
+                strength = "certification"
+            else:
+                strength = "resume_claimed"
             all_evidence.append({
                 "skill": skill,
                 "kind": "technical",
                 "categories": sorted(list({e["category"] for e in tech_evidence[skill]})),
                 "evidence_count": len(tech_evidence[skill]),
+                "evidence_strength": strength,
                 "sections": sorted(list({e["section"] for e in tech_evidence[skill]})),
                 "evidence": tech_evidence[skill],
             })
@@ -258,6 +300,7 @@ class ResumeIntelligenceService:
                 "kind": "soft",
                 "categories": ["soft_skills"],
                 "evidence_count": len(soft_evidence[skill]),
+                "evidence_strength": "resume_claimed",
                 "sections": sorted(list({e["section"] for e in soft_evidence[skill]})),
                 "evidence": soft_evidence[skill],
             })
@@ -268,6 +311,7 @@ class ResumeIntelligenceService:
             "soft_skills": sorted(list(soft_evidence.keys())),
             "skill_evidence": all_evidence,
             "negated_mentions_excluded": negated_mentions,
+            "aspirational_mentions_excluded": aspirational_mentions,
             "extraction_time_ms": elapsed_ms,
         }
 
@@ -394,6 +438,7 @@ class ResumeIntelligenceService:
             "soft_skills": contextual["soft_skills"],
             "skill_evidence": contextual["skill_evidence"],
             "negated_mentions_excluded": contextual["negated_mentions_excluded"],
+            "aspirational_mentions_excluded": contextual["aspirational_mentions_excluded"],
             "achievements": achievements,
             "missing_sections": missing_sections,
             "weak_descriptions": weak_descriptions,
@@ -408,6 +453,87 @@ class ResumeIntelligenceService:
                 "contextual_time_ms": contextual["extraction_time_ms"],
                 "taxonomy_canonical_skills": cls.get_taxonomy()["total_canonical_technical"],
                 "taxonomy_surface_forms": cls.get_taxonomy()["total_surface_forms"],
-                "note": "Every extracted skill stores the exact supporting sentence from the uploaded document. Negated mentions are excluded.",
+                "note": "Every extracted skill stores the exact supporting sentence from the uploaded document. Negated and aspirational ('want to learn') mentions are excluded.",
             },
+        }
+
+    @classmethod
+    def analyze_resume_vs_jd(cls, resume_analysis: Dict[str, Any], job_description: str) -> Dict[str, Any]:
+        """
+        Feature 4: Advanced ATS Resume vs. Job Description Keyword & Section Analysis.
+        Compares candidate resume text and skills strictly against the pasted job description.
+        """
+        jd_text = (job_description or "").strip()
+        if not jd_text:
+            return {"error": "Job description text is required."}
+
+        jd_extracted = cls.extract_skills_contextual(jd_text)
+        jd_tech = set(jd_extracted["technical_skills"])
+        jd_soft = set(jd_extracted["soft_skills"])
+
+        res_tech = set((resume_analysis or {}).get("technical_skills") or [])
+        res_soft = set((resume_analysis or {}).get("soft_skills") or [])
+
+        res_tech_lower = {s.lower(): s for s in res_tech}
+        matched_tech = sorted([s for s in jd_tech if s.lower() in res_tech_lower])
+        missing_tech = sorted([s for s in jd_tech if s.lower() not in res_tech_lower])
+
+        res_soft_lower = {s.lower(): s for s in res_soft}
+        matched_soft = sorted([s for s in jd_soft if s.lower() in res_soft_lower])
+        missing_soft = sorted([s for s in jd_soft if s.lower() not in res_soft_lower])
+
+        # General important JD word overlap (non-stopword tokens len >= 4)
+        stop = {
+            "with", "that", "this", "from", "have", "will", "your", "team", "work", "role",
+            "skills", "experience", "required", "preferred", "using", "strong", "ability",
+            "years", "good", "knowledge", "must", "plus", "about", "candidate", "looking",
+            "join", "company", "build", "develop", "working", "across", "into", "more", "than",
+        }
+        jd_tokens = {w.lower() for w in re.findall(r"\b[a-zA-Z]{4,}\b", jd_text) if w.lower() not in stop}
+        resume_raw = ((resume_analysis or {}).get("raw_text") or "").lower()
+        res_tokens = {w.lower() for w in re.findall(r"\b[a-zA-Z]{4,}\b", resume_raw)}
+        token_overlap_pct = (len(jd_tokens & res_tokens) / max(1, len(jd_tokens))) * 100.0 if jd_tokens else 0.0
+
+        tech_pct = (len(matched_tech) / len(jd_tech)) * 100.0 if jd_tech else 100.0
+        soft_pct = (len(matched_soft) / len(jd_soft)) * 100.0 if jd_soft else 100.0
+        ats_base = float((resume_analysis or {}).get("ats_score") or 60.0)
+
+        # Transparent weighted score: 55% tech keywords, 15% soft, 15% general terminology, 15% baseline ATS formatting
+        jd_ats_score = round(min(100.0, tech_pct * 0.55 + soft_pct * 0.15 + token_overlap_pct * 0.15 + ats_base * 0.15), 1)
+
+        missing_sections = (resume_analysis or {}).get("missing_sections") or []
+        recommendations = []
+        if missing_tech:
+            recommendations.append(f"Add verifiable project or work-experience bullets demonstrating: {', '.join(missing_tech[:6])} (only if you genuinely possess them).")
+        if missing_soft:
+            recommendations.append(f"Where truthful, highlight soft skills mentioned in the JD: {', '.join(missing_soft[:4])}.")
+        if missing_sections:
+            recommendations.append(f"Address missing resume sections: {', '.join(m['section'] for m in missing_sections[:4])}.")
+        weak = (resume_analysis or {}).get("weak_descriptions") or []
+        if weak:
+            recommendations.append(f"Strengthen {len(weak)} brief or metric-less bullet(s) using action verbs and measurable outcomes.")
+        if not recommendations:
+            recommendations.append("Strong keyword alignment with the pasted JD. Verify every claim with SkillProof assessments or project links.")
+
+        return {
+            "jd_ats_match_score": jd_ats_score,
+            "score_breakdown": {
+                "technical_keyword_match_pct": round(tech_pct, 1),
+                "soft_skill_match_pct": round(soft_pct, 1),
+                "jd_terminology_overlap_pct": round(token_overlap_pct, 1),
+                "baseline_resume_ats_score": round(ats_base, 1),
+                "weights": "55% technical + 15% soft + 15% JD terminology + 15% base ATS formatting",
+            },
+            "matched_technical_keywords": matched_tech,
+            "missing_technical_keywords": missing_tech,
+            "matched_soft_keywords": matched_soft,
+            "missing_soft_keywords": missing_soft,
+            "section_feedback": missing_sections,
+            "formatting_recommendations": [
+                "Use standard section headings (Education, Skills, Projects, Experience, Certifications).",
+                "Avoid multi-column tables, images, or text embedded inside graphics that ATS parsers skip.",
+                "Never stuff keywords you cannot defend in an interview or assessment.",
+            ],
+            "actionable_recommendations": recommendations,
+            "disclaimer": "Heuristic ATS keyword & structure analysis — does not guarantee shortlisting by any employer's ATS.",
         }

@@ -16,11 +16,12 @@ def create_session():
     data = request.get_json(silent=True) or {}
     role_id = str(data.get("role_id") or "software_developer").strip()
     category = str(data.get("category") or "technical").strip().lower()
+    difficulty = str(data.get("difficulty") or "intermediate").strip().lower()
     count = int(data.get("count") or 3) if str(data.get("count") or "3").isdigit() else 3
 
     resumes = ResumeModel.find_by_user(user_id)
     analysis = ResumeAnalysisModel.find_by_resume_id(str(resumes[0]["_id"])) if resumes else None
-    gen = MockInterviewService.generate_questions(role_id, category, analysis, count=count)
+    gen = MockInterviewService.generate_questions(role_id, category, analysis, count=count, difficulty=difficulty)
     session = InterviewSessionModel.insert(user_id, gen)
     return jsonify({"success": True, "data": session}), 201
 

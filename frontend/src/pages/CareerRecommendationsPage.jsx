@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { careerAPI } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
+import ProjectsAndResourcesPanel from '../components/ProjectsAndResourcesPanel';
 
 const ALGORITHMS = [
   { id: 'hybrid', label: 'Weighted Hybrid' },
@@ -250,6 +251,8 @@ const CareerRecommendationsPage = () => {
           </div>
         </>
       )}
+
+      <ProjectsAndResourcesPanel roleId={recs[0]?.role_id || ''} />
     </div>
   );
 };

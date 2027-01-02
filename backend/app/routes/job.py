@@ -388,6 +388,11 @@ def get_recommended_jobs():
         # 7. Calculate Hybrid AI Match Scores & Skill Gap Analysis for Geo & Role Eligible Jobs
         matched_job_cards = []
         candidate_context = JobMatchingEngine.precompute_candidate_context(analysis_json)
+        try:
+            from app.services.skill_proof_service import SkillProofService
+            verified_skill_keys = SkillProofService.get_user_verified_skill_keys(user_id)
+        except Exception:
+            verified_skill_keys = set()
 
         from app.ai.embedding_service import embedding_service
         ai_is_ready = getattr(embedding_service, 'is_ready', lambda: False)()
@@ -423,7 +428,8 @@ def get_recommended_jobs():
                 job,
                 candidate_context=candidate_context,
                 precomputed_job_embedding=job_emb,
-                compute_skill_embeddings=False
+                compute_skill_embeddings=False,
+                verified_skills=verified_skill_keys
             )
             if match_res:
                 raw_match = match_res.get("final_match_score", 0)
@@ -439,6 +445,8 @@ def get_recommended_jobs():
                 job["deterministic_match_score"] = match_res.get("deterministic_match_score", 0)
                 job["ai_semantic_score"] = match_res.get("ai_semantic_score", 0)
                 job["matched_skills"] = match_res.get("matched_skills", [])
+                job["verified_matched_skills"] = match_res.get("verified_matched_skills", [])
+                job["unverified_matched_skills"] = match_res.get("unverified_matched_skills", [])
                 job["missing_required_skills"] = match_res.get("missing_required_skills", [])
                 job["explainable_reasons"] = match_res.get("explainable_reasons", [])
 
@@ -766,8 +774,13 @@ def get_job_match_analysis(job_id):
     # 3. Geo-Eligibility Check for Tamil Nadu Hard Gate
     geo_res = GeoEligibilityService.evaluate_geo_eligibility(job, target_country="IN")
 
-    # 4. Calculate match
-    match_result = JobMatchingEngine.calculate_job_match(analysis_json, user_json, job)
+    # 4. Calculate match (incorporating SkillProof-verified skills)
+    try:
+        from app.services.skill_proof_service import SkillProofService
+        _vs = SkillProofService.get_user_verified_skill_keys(user_id)
+    except Exception:
+        _vs = set()
+    match_result = JobMatchingEngine.calculate_job_match(analysis_json, user_json, job, verified_skills=_vs)
     match_result["geo_eligibility"] = geo_res
     match_result["is_tn_eligible"] = geo_res.get("eligible", False)
     match_result["recommendation_eligible"] = geo_res.get("eligible", False)

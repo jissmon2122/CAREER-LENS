@@ -169,6 +169,10 @@ export const resumeAPI = {
     const response = await api.delete(`/resume/${resumeId}`);
     return response.data;
   },
+  atsMatch: async (jobDescription, resumeId = null) => {
+    const response = await api.post('/resume/ats-match', { job_description: jobDescription, resume_id: resumeId });
+    return response.data;
+  },
 };
 
 export const userAPI = {
@@ -303,6 +307,18 @@ export const careerAPI = {
     const response = await api.get('/careers/history');
     return response.data;
   },
+  getProjects: async (roleId = '') => {
+    const q = roleId ? `?role_id=${encodeURIComponent(roleId)}` : '';
+    const response = await api.get(`/careers/projects${q}`);
+    return response.data;
+  },
+  getResources: async (cost = 'all', skill = '') => {
+    const params = new URLSearchParams();
+    if (cost) params.set('cost', cost);
+    if (skill) params.set('skill', skill);
+    const response = await api.get(`/careers/resources?${params.toString()}`);
+    return response.data;
+  },
 };
 
 export const adaptiveRoadmapAPI = {
@@ -321,8 +337,8 @@ export const adaptiveRoadmapAPI = {
 };
 
 export const interviewAPI = {
-  createSession: async (roleId, category, count = 3) => {
-    const response = await api.post('/interview/sessions', { role_id: roleId, category, count });
+  createSession: async (roleId, category, count = 3, difficulty = 'intermediate') => {
+    const response = await api.post('/interview/sessions', { role_id: roleId, category, count, difficulty });
     return response.data;
   },
   submitAnswer: async (payload) => {
@@ -416,6 +432,41 @@ export const careerOpsAPI = {
   },
   getMentorHistory: async () => {
     const response = await api.get('/mentor/history');
+    return response.data;
+  },
+};
+
+export const skillProofAPI = {
+  getStatus: async () => {
+    const response = await api.get('/skillproof/status');
+    return response.data;
+  },
+  listAssessments: async () => {
+    const response = await api.get('/skillproof/assessments');
+    return response.data;
+  },
+  getAssessment: async (skill, level) => {
+    const response = await api.get(`/skillproof/assessments/${encodeURIComponent(skill)}/${encodeURIComponent(level)}`);
+    return response.data;
+  },
+  submitAssessment: async (skill, level, answers) => {
+    const response = await api.post('/skillproof/assessments/submit', { skill, level, answers });
+    return response.data;
+  },
+  listCertificates: async () => {
+    const response = await api.get('/skillproof/certificates');
+    return response.data;
+  },
+  submitCertificate: async (payload, isMultipart = false) => {
+    const config = isMultipart ? { headers: { 'Content-Type': 'multipart/form-data' } } : {};
+    const response = await api.post('/skillproof/certificates', payload, config);
+    return response.data;
+  },
+};
+
+export const progressAPI = {
+  getOverview: async () => {
+    const response = await api.get('/progress/overview');
     return response.data;
   },
 };

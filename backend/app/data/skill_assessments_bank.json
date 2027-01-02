@@ -1,0 +1,579 @@
+{
+  "metadata": {
+    "description": "CareerLens SkillProof internal skill assessment bank (Python, SQL, Machine Learning, Power BI across Beginner, Intermediate, Advanced).",
+    "honesty_notice": "Internal practice & verification assessments evaluate submitted answers deterministically. Answer keys are never sent to the client."
+  },
+  "skills": {
+    "Python": {
+      "beginner": [
+        {
+          "id": "py_b1",
+          "type": "output_prediction",
+          "question": "What does print(len({1, 2, 2, 3})) output in Python?",
+          "options": ["4", "3", "2", "TypeError"],
+          "answer": "3",
+          "explanation": "A Python set stores unique elements only, so {1, 2, 2, 3} becomes {1, 2, 3} with length 3."
+        },
+        {
+          "id": "py_b2",
+          "type": "mcq",
+          "question": "Which data type in Python is immutable?",
+          "options": ["list", "dict", "set", "tuple"],
+          "answer": "tuple",
+          "explanation": "Tuples cannot be modified in place after creation, unlike lists, dictionaries, and sets."
+        },
+        {
+          "id": "py_b3",
+          "type": "output_prediction",
+          "question": "What is the result of 'CareerLens'[0:6]?",
+          "options": ["Career", "CareerL", "areerL", "Lens"],
+          "answer": "Career",
+          "explanation": "Python slicing [start:stop] includes start (0) and excludes stop (6)."
+        },
+        {
+          "id": "py_b4",
+          "type": "mcq",
+          "question": "Which keyword is used to handle exceptions safely in Python?",
+          "options": ["catch", "except", "rescue", "error"],
+          "answer": "except",
+          "explanation": "Python uses try / except blocks to catch and handle exceptions."
+        }
+      ],
+      "intermediate": [
+        {
+          "id": "py_i1",
+          "type": "output_prediction",
+          "question": "What does [x * x for x in range(4) if x % 2 == 0] produce?",
+          "options": ["[0, 4]", "[0, 1, 4, 9]", "[4, 16]", "[1, 9]"],
+          "answer": "[0, 4]",
+          "explanation": "Even values in range(4) are 0 and 2; squaring them produces [0, 4]."
+        },
+        {
+          "id": "py_i2",
+          "type": "mcq",
+          "question": "Why is using a mutable default argument like def add(item, bucket=[]): risky in Python?",
+          "options": [
+            "Python raises a SyntaxError",
+            "The default list is created once at definition time and shared across calls",
+            "Lists cannot be passed to functions",
+            "It always returns None"
+          ],
+          "answer": "The default list is created once at definition time and shared across calls",
+          "explanation": "Default arguments are evaluated once when the function is defined; use None as default and initialize inside."
+        },
+        {
+          "id": "py_i3",
+          "type": "mcq",
+          "question": "What is the primary advantage of a generator (yield) over returning a full list for large files?",
+          "options": [
+            "It sorts items automatically",
+            "It computes values lazily and uses minimal memory",
+            "It bypasses the GIL automatically",
+            "It allows random indexing"
+          ],
+          "answer": "It computes values lazily and uses minimal memory",
+          "explanation": "Generators yield one item at a time instead of loading the entire collection into memory."
+        },
+        {
+          "id": "py_i4",
+          "type": "mcq",
+          "question": "Which statement best describes a 'with open(...)' context manager?",
+          "options": [
+            "It reads files in parallel threads",
+            "It guarantees the file handle is closed even if an exception occurs",
+            "It compresses the file automatically",
+            "It converts text files into JSON"
+          ],
+          "answer": "It guarantees the file handle is closed even if an exception occurs",
+          "explanation": "Context managers invoke __exit__ on block exit, preventing resource leaks."
+        }
+      ],
+      "advanced": [
+        {
+          "id": "py_a1",
+          "type": "scenario",
+          "question": "In CPython, a CPU-bound loop sees no speedup with threading.Thread. Why, and what standard library alternative fits?",
+          "options": [
+            "Threads cannot share memory; use asyncio",
+            "The GIL limits simultaneous Python bytecode execution; use multiprocessing",
+            "Python threads run only on Linux; use os.system",
+            "Threads disable CPU cache; use recursion"
+          ],
+          "answer": "The GIL limits simultaneous Python bytecode execution; use multiprocessing",
+          "explanation": "CPython's GIL serializes Python bytecode per process; multiprocessing runs separate processes across CPU cores."
+        },
+        {
+          "id": "py_a2",
+          "type": "mcq",
+          "question": "What is the time complexity of checking `key in my_dict` on average in Python?",
+          "options": ["O(n)", "O(log n)", "O(1)", "O(n log n)"],
+          "answer": "O(1)",
+          "explanation": "Python dictionaries use hash tables, giving average O(1) membership lookups."
+        },
+        {
+          "id": "py_a3",
+          "type": "output_prediction",
+          "question": "What happens when iterating over a dictionary with d.items() and deleting keys inside the loop without copying keys?",
+          "options": [
+            "It silently skips deleted keys",
+            "It raises RuntimeError: dictionary changed size during iteration",
+            "It deletes all remaining keys",
+            "It returns None"
+          ],
+          "answer": "It raises RuntimeError: dictionary changed size during iteration",
+          "explanation": "Mutating a dict's size while iterating directly over it raises RuntimeError; iterate over list(d.keys()) instead."
+        },
+        {
+          "id": "py_a4",
+          "type": "scenario",
+          "question": "A decorator wraps a Flask route without @functools.wraps(func). What common problem happens?",
+          "options": [
+            "Flask fails to register multiple routes because all wrapped functions share the same __name__",
+            "HTTP POST becomes GET",
+            "JWT tokens expire immediately",
+            "JSON cannot be serialized"
+          ],
+          "answer": "Flask fails to register multiple routes because all wrapped functions share the same __name__",
+          "explanation": "Flask uses the view function's __name__ as the default endpoint name; @functools.wraps preserves metadata."
+        }
+      ]
+    },
+    "SQL": {
+      "beginner": [
+        {
+          "id": "sql_b1",
+          "type": "mcq",
+          "question": "Which SQL clause filters rows BEFORE grouping with GROUP BY?",
+          "options": ["HAVING", "WHERE", "ORDER BY", "LIMIT"],
+          "answer": "WHERE",
+          "explanation": "WHERE filters individual rows before aggregation; HAVING filters aggregated groups."
+        },
+        {
+          "id": "sql_b2",
+          "type": "mcq",
+          "question": "What does a LEFT JOIN return when a row in the left table has no matching row in the right table?",
+          "options": [
+            "The row is omitted",
+            "The left row is kept with NULLs for right-table columns",
+            "An error is raised",
+            "It duplicates the row twice"
+          ],
+          "answer": "The left row is kept with NULLs for right-table columns",
+          "explanation": "LEFT JOIN preserves all rows from the left table and fills unmatched right columns with NULL."
+        },
+        {
+          "id": "sql_b3",
+          "type": "query_evaluation",
+          "question": "Which query correctly counts unique job titles in table `jobs`?",
+          "options": [
+            "SELECT COUNT(UNIQUE title) FROM jobs;",
+            "SELECT COUNT(DISTINCT title) FROM jobs;",
+            "SELECT SUM(DISTINCT title) FROM jobs;",
+            "SELECT DISTINCT COUNT(title) FROM jobs;"
+          ],
+          "answer": "SELECT COUNT(DISTINCT title) FROM jobs;",
+          "explanation": "COUNT(DISTINCT column) counts distinct non-NULL values."
+        },
+        {
+          "id": "sql_b4",
+          "type": "mcq",
+          "question": "How should you check if a column `salary` has no value (NULL)?",
+          "options": ["salary = NULL", "salary == NULL", "salary IS NULL", "salary = ''"],
+          "answer": "salary IS NULL",
+          "explanation": "In SQL three-valued logic, comparisons with = NULL evaluate to UNKNOWN; use IS NULL."
+        }
+      ],
+      "intermediate": [
+        {
+          "id": "sql_i1",
+          "type": "query_evaluation",
+          "question": "You want to find the 2nd highest distinct salary per department without dropping ties. Which window function is best?",
+          "options": ["ROW_NUMBER()", "DENSE_RANK()", "LAG()", "NTILE(2)"],
+          "answer": "DENSE_RANK()",
+          "explanation": "DENSE_RANK() assigns equal ranks to ties and does not leave gaps, reliably finding the 2nd distinct salary."
+        },
+        {
+          "id": "sql_i2",
+          "type": "mcq",
+          "question": "What is the key difference between UNION and UNION ALL?",
+          "options": [
+            "UNION ALL sorts rows alphabetically",
+            "UNION removes duplicate rows while UNION ALL keeps all rows",
+            "UNION works only on numeric columns",
+            "There is no difference"
+          ],
+          "answer": "UNION removes duplicate rows while UNION ALL keeps all rows",
+          "explanation": "UNION deduplicates results (extra cost); UNION ALL retains duplicates and is faster when deduplication isn't needed."
+        },
+        {
+          "id": "sql_i3",
+          "type": "query_evaluation",
+          "question": "What does COUNT(*) vs COUNT(email) return if 2 out of 10 rows have email = NULL?",
+          "options": [
+            "Both return 10",
+            "COUNT(*) returns 10 and COUNT(email) returns 8",
+            "Both return 8",
+            "COUNT(*) returns 8 and COUNT(email) returns 10"
+          ],
+          "answer": "COUNT(*) returns 10 and COUNT(email) returns 8",
+          "explanation": "COUNT(*) counts all rows; COUNT(col) excludes NULL values in that column."
+        },
+        {
+          "id": "sql_i4",
+          "type": "mcq",
+          "question": "Which clause is used to filter groups where COUNT(*) > 5?",
+          "options": ["WHERE COUNT(*) > 5", "GROUP BY COUNT(*) > 5", "HAVING COUNT(*) > 5", "FILTER COUNT(*) > 5"],
+          "answer": "HAVING COUNT(*) > 5",
+          "explanation": "Aggregate predicates must appear in HAVING rather than WHERE."
+        }
+      ],
+      "advanced": [
+        {
+          "id": "sql_a1",
+          "type": "scenario",
+          "question": "A composite B-tree index is created on (city, posted_date). Which query benefits MOST directly from the index?",
+          "options": [
+            "WHERE YEAR(posted_date) = 2026",
+            "WHERE city = 'Chennai' AND posted_date >= '2026-01-01'",
+            "WHERE company LIKE '%tech%'",
+            "SELECT * FROM jobs"
+          ],
+          "answer": "WHERE city = 'Chennai' AND posted_date >= '2026-01-01'",
+          "explanation": "It uses the leftmost prefix (`city`) plus a sargable range predicate on `posted_date`."
+        },
+        {
+          "id": "sql_a2",
+          "type": "scenario",
+          "question": "In a NOT IN subquery, the subquery returns (1, 2, NULL). What does `WHERE id NOT IN (SELECT mgr_id FROM team)` return?",
+          "options": [
+            "All ids except 1 and 2",
+            "Zero rows",
+            "Only NULL rows",
+            "All rows including 1 and 2"
+          ],
+          "answer": "Zero rows",
+          "explanation": "Because `id != NULL` evaluates to UNKNOWN, the entire NOT IN predicate never becomes TRUE. Use NOT EXISTS instead."
+        },
+        {
+          "id": "sql_a3",
+          "type": "mcq",
+          "question": "What does a CTE (WITH clause) improve most reliably in complex analytical queries?",
+          "options": [
+            "It always stores results permanently on disk",
+            "Readability, modularity, and support for recursive hierarchies",
+            "It disables locking during writes",
+            "It replaces primary keys"
+          ],
+          "answer": "Readability, modularity, and support for recursive hierarchies",
+          "explanation": "CTEs break complex logic into named steps and support recursion; physical materialization depends on the optimizer."
+        },
+        {
+          "id": "sql_a4",
+          "type": "mcq",
+          "question": "What is one direct trade-off of adding many indexes to a write-heavy table?",
+          "options": [
+            "SELECT queries stop working",
+            "INSERT/UPDATE/DELETE operations become slower and disk usage increases",
+            "Foreign keys are removed automatically",
+            "Table rows become unordered permanently"
+          ],
+          "answer": "INSERT/UPDATE/DELETE operations become slower and disk usage increases",
+          "explanation": "Every write must maintain each relevant index structure, adding I/O and storage overhead."
+        }
+      ]
+    },
+    "Machine Learning": {
+      "beginner": [
+        {
+          "id": "ml_b1",
+          "type": "mcq",
+          "question": "What is overfitting in machine learning?",
+          "options": [
+            "Model performs poorly on both training and test data",
+            "Model performs very well on training data but poorly on unseen test data",
+            "Dataset has too many rows",
+            "Training takes less than 1 second"
+          ],
+          "answer": "Model performs very well on training data but poorly on unseen test data",
+          "explanation": "Overfitting occurs when a model memorizes noise in training data and fails to generalize."
+        },
+        {
+          "id": "ml_b2",
+          "type": "mcq",
+          "question": "Which problem type predicts a continuous value such as salary in INR?",
+          "options": ["Classification", "Regression", "Clustering", "Association Rules"],
+          "answer": "Regression",
+          "explanation": "Regression models predict continuous numeric targets."
+        },
+        {
+          "id": "ml_b3",
+          "type": "mcq",
+          "question": "Why should we split data into training and test sets?",
+          "options": [
+            "To double the dataset size",
+            "To evaluate how well the model generalizes to unseen data",
+            "To avoid normalizing features",
+            "To speed up Python imports"
+          ],
+          "answer": "To evaluate how well the model generalizes to unseen data",
+          "explanation": "Evaluating only on training data hides overfitting and gives overly optimistic metrics."
+        },
+        {
+          "id": "ml_b4",
+          "type": "mcq",
+          "question": "In a heavily imbalanced binary dataset (99% negative, 1% positive), why is accuracy misleading?",
+          "options": [
+            "Accuracy cannot be calculated on binary labels",
+            "Predicting all negatives achieves 99% accuracy while missing every positive case",
+            "Accuracy ignores true negatives",
+            "Accuracy only works for regression"
+          ],
+          "answer": "Predicting all negatives achieves 99% accuracy while missing every positive case",
+          "explanation": "Use Precision, Recall, F1, or PR-AUC for imbalanced classification."
+        }
+      ],
+      "intermediate": [
+        {
+          "id": "ml_i1",
+          "type": "scenario",
+          "question": "You fit StandardScaler on the entire dataset before calling train_test_split. What issue does this cause?",
+          "options": [
+            "Faster training with no downside",
+            "Data leakage from test-set statistics into training",
+            "Label inversion",
+            "Missing value creation"
+          ],
+          "answer": "Data leakage from test-set statistics into training",
+          "explanation": "Scaling parameters must be fit strictly on the training fold and then applied to validation/test folds."
+        },
+        {
+          "id": "ml_i2",
+          "type": "mcq",
+          "question": "Which validation strategy is required for time-series forecasting data?",
+          "options": [
+            "Random shuffled k-fold",
+            "Chronological (rolling/expanding window) split",
+            "Dropping timestamps",
+            "Bootstrap sampling with replacement"
+          ],
+          "answer": "Chronological (rolling/expanding window) split",
+          "explanation": "Random shuffling leaks future observations into the past in time-series data."
+        },
+        {
+          "id": "ml_i3",
+          "type": "mcq",
+          "question": "What does L1 regularization (Lasso) tend to do to feature coefficients?",
+          "options": [
+            "Sets all coefficients equal to 1",
+            "Drives less informative feature coefficients to exactly zero",
+            "Increases model variance",
+            "Converts regression to clustering"
+          ],
+          "answer": "Drives less informative feature coefficients to exactly zero",
+          "explanation": "The L1 penalty produces sparse models and performs implicit feature selection."
+        },
+        {
+          "id": "ml_i4",
+          "type": "mcq",
+          "question": "Which metric is best when false negatives are much costlier than false positives (e.g. screening critical errors)?",
+          "options": ["Recall", "Specificity only", "R-squared", "MSE"],
+          "answer": "Recall",
+          "explanation": "Recall measures the proportion of actual positives correctly identified."
+        }
+      ],
+      "advanced": [
+        {
+          "id": "ml_a1",
+          "type": "scenario",
+          "question": "In ranking recommendations, why is NDCG@5 preferred over plain Precision@5?",
+          "options": [
+            "NDCG ignores relevant items completely",
+            "NDCG rewards placing highly relevant roles near the top of the list with logarithmic position discounting",
+            "Precision@5 cannot exceed 0.5",
+            "NDCG works only without labels"
+          ],
+          "answer": "NDCG rewards placing highly relevant roles near the top of the list with logarithmic position discounting",
+          "explanation": "NDCG@K accounts for both graded relevance and rank position."
+        },
+        {
+          "id": "ml_a2",
+          "type": "scenario",
+          "question": "A skill time series has 45% of observations clustered in a single month due to a scraping burst. What happens if you train an LSTM directly?",
+          "options": [
+            "It automatically removes the scraping burst",
+            "It overfits ingestion artifacts instead of real labour-market demand",
+            "It guarantees lower RMSE",
+            "It generates valid causal estimates"
+          ],
+          "answer": "It overfits ingestion artifacts instead of real labour-market demand",
+          "explanation": "Deep sequence models require sufficient, evenly sampled historical cycles; otherwise simple baselines are more honest."
+        },
+        {
+          "id": "ml_a3",
+          "type": "mcq",
+          "question": "Which property distinguishes Bagging (Random Forest) from Gradient Boosting?",
+          "options": [
+            "Bagging trains deep independent trees in parallel to reduce variance; boosting trains sequential trees correcting prior residuals",
+            "Boosting cannot handle numeric features",
+            "Random Forest requires GPU training",
+            "Bagging minimizes bias more than variance"
+          ],
+          "answer": "Bagging trains deep independent trees in parallel to reduce variance; boosting trains sequential trees correcting prior residuals",
+          "explanation": "Bagging primarily cuts variance; boosting sequentially reduces bias (and can overfit if unregularized)."
+        },
+        {
+          "id": "ml_a4",
+          "type": "mcq",
+          "question": "What does MASE < 1 indicate in time-series forecasting evaluation?",
+          "options": [
+            "The model performs worse than the seasonal/naive benchmark",
+            "The model outperforms the naive in-sample benchmark on mean absolute error",
+            "The model has zero variance",
+            "The forecast is strictly linear"
+          ],
+          "answer": "The model outperforms the naive in-sample benchmark on mean absolute error",
+          "explanation": "MASE scales forecast MAE by the naive benchmark's MAE; values below 1 beat the naive baseline."
+        }
+      ]
+    },
+    "Power BI": {
+      "beginner": [
+        {
+          "id": "pbi_b1",
+          "type": "mcq",
+          "question": "Which schema design is strongly recommended for Power BI analytical data models?",
+          "options": ["Flat single giant table with repeated text", "Star schema (fact table + dimension tables)", "Circular many-to-many graph", "Unrelated standalone tables"],
+          "answer": "Star schema (fact table + dimension tables)",
+          "explanation": "Star schemas optimize DAX filter propagation, compression, and query performance."
+        },
+        {
+          "id": "pbi_b2",
+          "type": "mcq",
+          "question": "Which component in Power BI is used to clean, transform, and shape raw data before loading?",
+          "options": ["Power Query (M language)", "Bookmark Pane", "Drillthrough Tooltip", "Theme JSON"],
+          "answer": "Power Query (M language)",
+          "explanation": "Power Query performs ETL steps prior to loading tables into the model."
+        },
+        {
+          "id": "pbi_b3",
+          "type": "mcq",
+          "question": "When should you prefer a DAX Measure over a Calculated Column?",
+          "options": [
+            "When the value must react dynamically to slicers and filter context",
+            "When you need a static value to slice rows permanently",
+            "Measures always consume more RAM",
+            "Calculated columns cannot do math"
+          ],
+          "answer": "When the value must react dynamically to slicers and filter context",
+          "explanation": "Measures are evaluated dynamically at query time without inflating model size."
+        },
+        {
+          "id": "pbi_b4",
+          "type": "mcq",
+          "question": "Which visual best displays a monthly trend of job postings from 2023 to 2026?",
+          "options": ["Pie Chart", "Line Chart", "Card Visual", "Gauge"],
+          "answer": "Line Chart",
+          "explanation": "Line charts clearly show continuous time-series trends over periods."
+        }
+      ],
+      "intermediate": [
+        {
+          "id": "pbi_i1",
+          "type": "mcq",
+          "question": "Which DAX function is central for modifying filter context when computing a measure?",
+          "options": ["CONCATENATE", "CALCULATE", "MID", "TRIM"],
+          "answer": "CALCULATE",
+          "explanation": "CALCULATE evaluates an expression in a modified filter context."
+        },
+        {
+          "id": "pbi_i2",
+          "type": "mcq",
+          "question": "What does ALL(Jobs) inside CALCULATE([Total Jobs], ALL(Jobs)) achieve?",
+          "options": [
+            "Deletes rows from the table",
+            "Removes active filters on the Jobs table (useful for % of total denominators)",
+            "Sorts Jobs ascending",
+            "Exports data to CSV"
+          ],
+          "answer": "Removes active filters on the Jobs table (useful for % of total denominators)",
+          "explanation": "ALL clears filters from the specified table or column during measure evaluation."
+        },
+        {
+          "id": "pbi_i3",
+          "type": "mcq",
+          "question": "Why should a dedicated Date table be marked as a Date Table in Power BI?",
+          "options": [
+            "For reliable DAX time-intelligence functions like TOTALYTD and SAMEPERIODLASTYEAR",
+            "To convert INR to USD",
+            "To enable PDF export",
+            "To compress images"
+          ],
+          "answer": "For reliable DAX time-intelligence functions like TOTALYTD and SAMEPERIODLASTYEAR",
+          "explanation": "Time-intelligence functions rely on a contiguous marked date dimension."
+        },
+        {
+          "id": "pbi_i4",
+          "type": "mcq",
+          "question": "What is the risk of enabling bi-directional cross-filtering everywhere in a data model?",
+          "options": [
+            "It always speeds up DAX",
+            "Ambiguous filter paths, unexpected totals, and slower queries",
+            "Slicers stop displaying text",
+            "Power Query disables refreshes"
+          ],
+          "answer": "Ambiguous filter paths, unexpected totals, and slower queries",
+          "explanation": "Prefer single-direction one-to-many filters from dimensions to facts."
+        }
+      ],
+      "advanced": [
+        {
+          "id": "pbi_a1",
+          "type": "scenario",
+          "question": "What happens when a DAX measure is called inside a row context (e.g. inside SUMX)?",
+          "options": [
+            "Row context stays unchanged",
+            "Context transition converts the current row into an equivalent filter context",
+            "Power BI throws a circular dependency error",
+            "All filters are deleted"
+          ],
+          "answer": "Context transition converts the current row into an equivalent filter context",
+          "explanation": "Calling a measure implicitly wraps it in CALCULATE, triggering context transition."
+        },
+        {
+          "id": "pbi_a2",
+          "type": "mcq",
+          "question": "Why is DIVIDE(a, b, 0) generally preferred over a / b in production DAX?",
+          "options": [
+            "It rounds to integers",
+            "It handles division-by-zero cleanly without throwing errors",
+            "It works only in DirectQuery",
+            "It hides negative numbers"
+          ],
+          "answer": "It handles division-by-zero cleanly without throwing errors",
+          "explanation": "DIVIDE safely returns BLANK or an alternate result when the denominator is zero."
+        },
+        {
+          "id": "pbi_a3",
+          "type": "scenario",
+          "question": "A report page with 18 visuals feels slow. What is the first diagnostic tool inside Power BI Desktop?",
+          "options": ["Performance Analyzer", "Theme Editor", "Bookmark Manager", "Data Category dropdown"],
+          "answer": "Performance Analyzer",
+          "explanation": "Performance Analyzer breaks down DAX query, visual display, and other timings per visual."
+        },
+        {
+          "id": "pbi_a4",
+          "type": "mcq",
+          "question": "Which difference best separates Import mode from DirectQuery mode?",
+          "options": [
+            "Import loads compressed in-memory data (fast); DirectQuery sends live queries to the source database",
+            "DirectQuery requires no database",
+            "Import cannot use DAX",
+            "DirectQuery always refreshes once a month"
+          ],
+          "answer": "Import loads compressed in-memory data (fast); DirectQuery sends live queries to the source database",
+          "explanation": "Import leverages VertiPaq in-memory speed while DirectQuery provides near-real-time source access."
+        }
+      ]
+    }
+  }
+}

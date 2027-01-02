@@ -7,9 +7,11 @@ const MockInterviewPage = () => {
   const [roles, setRoles] = useState([]);
   const [roleId, setRoleId] = useState('software_developer');
   const [category, setCategory] = useState('technical');
+  const [difficulty, setDifficulty] = useState('intermediate');
   const [session, setSession] = useState(null);
   const [answers, setAnswers] = useState({});
   const [feedbacks, setFeedbacks] = useState({});
+  const [listeningId, setListeningId] = useState('');
   const [history, setHistory] = useState({ sessions: [], answers: [] });
   const [loading, setLoading] = useState(false);
   const [submittingId, setSubmittingId] = useState('');
@@ -48,7 +50,7 @@ const MockInterviewPage = () => {
     setError('');
     setFeedbacks({});
     try {
-      const res = await interviewAPI.createSession(roleId, category, 3);
+      const res = await interviewAPI.createSession(roleId, category, 3, difficulty);
       if (res?.success && res.data) setSession(res.data);
       else setError(res?.message || 'Could not start interview session.');
     } catch (err) {
@@ -56,6 +58,31 @@ const MockInterviewPage = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleVoiceInput = (questionId) => {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setError('Voice input is not supported in this browser. You can type your answer directly.');
+      return;
+    }
+    setError('');
+    const rec = new SpeechRec();
+    rec.lang = 'en-IN';
+    rec.interimResults = false;
+    setListeningId(questionId);
+    rec.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript || '';
+      if (transcript) {
+        setAnswers((prev) => ({
+          ...prev,
+          [questionId]: `${prev[questionId] ? prev[questionId] + ' ' : ''}${transcript}`,
+        }));
+      }
+    };
+    rec.onerror = () => setError('Could not capture voice transcript. Please try typing your answer.');
+    rec.onend = () => setListeningId('');
+    rec.start();
   };
 
   const handleSubmitAnswer = async (q) => {
@@ -155,9 +182,18 @@ const MockInterviewPage = () => {
               <select className="form-input" value={category} onChange={(e) => setCategory(e.target.value)} style={{ width: '100%' }}>
                 <option value="technical">Technical</option>
                 <option value="hr">HR</option>
+                <option value="mixed">Mixed (Tech + HR + Behavioural)</option>
                 <option value="behavioural">Behavioural</option>
                 <option value="project">Project-based</option>
                 <option value="aptitude">Aptitude / Problem-solving</option>
+              </select>
+            </div>
+            <div style={{ minWidth: '150px' }}>
+              <label style={{ display: 'block', fontSize: '0.82rem', color: 'var(--text-subtle)', marginBottom: '0.35rem' }}>Difficulty</label>
+              <select className="form-input" value={difficulty} onChange={(e) => setDifficulty(e.target.value)} style={{ width: '100%' }}>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
               </select>
             </div>
             <button type="button" className="btn btn-primary" onClick={handleStartSession} disabled={loading}>
@@ -198,14 +234,24 @@ const MockInterviewPage = () => {
                       onChange={(e) => setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
                       style={{ width: '100%', resize: 'vertical', marginBottom: '0.75rem' }}
                     />
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      disabled={submittingId === q.id}
-                      onClick={() => handleSubmitAnswer(q)}
-                    >
-                      {submittingId === q.id ? 'Evaluating…' : 'Evaluate Answer'}
-                    </button>
+                    <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        disabled={submittingId === q.id}
+                        onClick={() => handleSubmitAnswer(q)}
+                      >
+                        {submittingId === q.id ? 'Evaluating…' : 'Evaluate Answer'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        disabled={listeningId === q.id}
+                        onClick={() => handleVoiceInput(q.id)}
+                      >
+                        {listeningId === q.id ? 'Listening…' : '🎙 Voice Dictation'}
+                      </button>
+                    </div>
 
                     {fb && (
                       <div style={{ marginTop: '1rem', padding: '1rem', borderRadius: '10px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
@@ -227,6 +273,11 @@ const MockInterviewPage = () => {
                         {fb.weaknesses?.length > 0 && (
                           <p style={{ fontSize: '0.86rem', color: 'var(--accent-warning)', marginBottom: '0.35rem' }}>
                             <strong>Improve:</strong> {fb.weaknesses.join(' ')}
+                          </p>
+                        )}
+                        {fb.follow_up_question && (
+                          <p style={{ fontSize: '0.86rem', color: '#93c5fd', marginBottom: '0.35rem' }}>
+                            <strong>{fb.follow_up_question}</strong>
                           </p>
                         )}
                         <p style={{ fontSize: '0.8rem', color: 'var(--text-subtle)', marginTop: '0.5rem' }}>

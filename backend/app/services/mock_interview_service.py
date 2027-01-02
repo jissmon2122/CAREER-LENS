@@ -57,19 +57,40 @@ class MockInterviewService:
         return bool(os.getenv("OPENAI_API_KEY") or os.getenv("GEMINI_API_KEY") or os.getenv("LLM_API_KEY"))
 
     @classmethod
-    def generate_questions(cls, role_id: str, category: str, resume_analysis: Dict[str, Any] = None, count: int = 3) -> Dict[str, Any]:
+    def generate_questions(cls, role_id: str, category: str, resume_analysis: Dict[str, Any] = None, count: int = 3, difficulty: str = "intermediate") -> Dict[str, Any]:
         cat = (category or "technical").lower().strip()
         rid = (role_id or "software_developer").lower().strip()
+        diff = (difficulty or "intermediate").lower().strip()
+        if diff not in ("beginner", "intermediate", "advanced"):
+            diff = "intermediate"
         questions: List[Dict[str, Any]] = []
 
         if cat == "technical":
             bank = list(QUESTION_BANK["technical"].get(rid, [])) + list(QUESTION_BANK["technical"]["default"])
             questions.extend(bank)
+        elif cat == "mixed":
+            questions.extend(QUESTION_BANK["technical"].get(rid, QUESTION_BANK["technical"]["default"])[:2])
+            questions.extend(QUESTION_BANK["hr"][:1])
+            questions.extend(QUESTION_BANK["behavioural"][:1])
         elif cat in QUESTION_BANK:
             questions.extend(QUESTION_BANK[cat])
         else:
             questions.extend(QUESTION_BANK["technical"].get(rid, QUESTION_BANK["technical"]["default"]))
             questions.extend(QUESTION_BANK["hr"])
+
+        # Adjust prompt framing subtly by difficulty
+        if diff == "beginner":
+            questions.append({
+                "id": "diff_beg_1",
+                "question": "Explain one foundational concept from your primary programming language or SQL as if teaching a first-year student.",
+                "keywords": ["example", "concept", "data", "result", "simple", "use"],
+            })
+        elif diff == "advanced":
+            questions.append({
+                "id": "diff_adv_1",
+                "question": "Describe how you would identify a performance bottleneck, evaluate trade-offs between two fixes, and prevent regressions in production.",
+                "keywords": ["profile", "latency", "trade-off", "cache", "index", "monitor", "test"],
+            })
 
         # Personalize a project question using candidate's actual resume project (never fabricated)
         if resume_analysis and resume_analysis.get("projects"):
@@ -85,6 +106,7 @@ class MockInterviewService:
         return {
             "role_id": rid,
             "category": cat,
+            "difficulty": diff,
             "evaluator_mode": "deterministic_rubric_fallback",
             "mode_notice": (
                 "No LLM API key is configured; using transparent deterministic rubric evaluation."
@@ -92,7 +114,7 @@ class MockInterviewService:
                 else "External LLM key detected, but live LLM generation is not yet enabled; using transparent deterministic rubric evaluation."
             ),
             "questions": questions[:max(1, min(6, count))],
-            "disclaimer": "Practice assessment feedback only — not a hiring probability or employer decision.",
+            "disclaimer": "Practice assessment feedback only — not a hiring probability or employer decision. Text/voice answers cannot reliably measure personality or true confidence.",
         }
 
     @classmethod
@@ -154,6 +176,14 @@ class MockInterviewService:
         else:
             weaknesses.append("Add one specific project, query, or task example to make the answer credible.")
 
+        missing_sample = [k for k in kws if k not in matched_kws][:2]
+        if missing_sample:
+            follow_up = f"Follow-up: Can you expand specifically on how '{missing_sample[0]}' applies in your solution and share one concrete outcome or metric?"
+        elif examples < 10:
+            follow_up = "Follow-up: Walk me through one real project or debugging example where you applied this approach."
+        else:
+            follow_up = "Follow-up: What edge case, scalability constraint, or failure mode would you address next?"
+
         return {
             "overall_score": total,
             "rubric": {
@@ -166,9 +196,10 @@ class MockInterviewService:
             "matched_concepts": matched_kws,
             "strengths": strengths,
             "weaknesses": weaknesses,
+            "follow_up_question": follow_up,
             "suggested_outline": "1) State the direct answer or context. 2) Explain the steps/trade-offs clearly. 3) Back it with a concrete example. 4) Share the measurable outcome or lesson learned.",
             "evaluator_mode": "deterministic_rubric_fallback",
-            "fairness_notice": "Evaluates text content, structure, and technical clarity only — never accent, gender, or personal characteristics.",
+            "fairness_notice": "Evaluates text content, structure, and technical clarity only — never accent, gender, or personal characteristics. Does not claim to measure personality or true confidence.",
             "disclaimer": "Practice feedback only — not a hiring probability.",
         }
 

@@ -117,8 +117,13 @@ def employability_summary():
     interviews = InterviewAnswerModel.list_by_user(user_id, limit=50)
     applications = ApplicationModel.list_by_user(user_id, limit=50)
 
+    from app.services.skill_proof_service import SkillProofService
+    sp_status = SkillProofService.build_unified_status(user_id, analysis)
+
     summary = CareerTwinService.build_employability_summary(
-        analysis, progress, assessments, interviews, applications, target_role_id=target_role_id
+        analysis, progress, assessments, interviews, applications,
+        target_role_id=target_role_id,
+        skillproof_summary=sp_status.get("summary"),
     )
     return jsonify({"success": True, "data": summary}), 200
 

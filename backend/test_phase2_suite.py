@@ -197,12 +197,12 @@ class TestCareerLensPhase2Suite(unittest.TestCase):
         self.assertGreaterEqual(sd["focus_role_change"]["score_delta"], 0)
         self.assertIn("not modified", sd["disclaimer"].lower())
 
-        # Module 7 Employability Summary
+        # Module 7 Employability Summary (now includes Verified Skill Coverage from SkillProof = 6 components)
         emp = self.client.get("/api/employability/summary?role_id=software_developer", headers=self.headers_a)
         self.assertEqual(emp.status_code, 200)
         ed = emp.get_json()["data"]
         self.assertIn("not a probability of getting hired", ed["disclaimer"].lower())
-        self.assertTrue(len(ed["components"]) == 5)
+        self.assertEqual(len(ed["components"]), 6)
 
         # Delete Career Twin prefs
         dl = self.client.delete("/api/career-twin", headers=self.headers_a)

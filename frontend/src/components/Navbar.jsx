@@ -74,6 +74,11 @@ const Navbar = () => {
                 </NavLink>
               </li>
               <li>
+                <NavLink to="/dashboard/skillproof" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                  SkillProof
+                </NavLink>
+              </li>
+              <li>
                 <NavLink to="/dashboard/career-hub" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
                   Career Hub
                 </NavLink>

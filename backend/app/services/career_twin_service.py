@@ -161,6 +161,7 @@ class CareerTwinService:
         interview_answers: List[Dict[str, Any]],
         applications: List[Dict[str, Any]],
         target_role_id: str = "software_developer",
+        skillproof_summary: Dict[str, Any] = None,
     ) -> Dict[str, Any]:
         """Module 7: Unified Explainable Employability Readiness Dashboard."""
         resume_score = float((resume_analysis or {}).get("resume_score") or 0.0)
@@ -183,10 +184,13 @@ class CareerTwinService:
         interview_scores = [float(a.get("overall_score", 0)) for a in (interview_answers or []) if a.get("overall_score") is not None]
         avg_interview = round(sum(interview_scores) / len(interview_scores), 1) if interview_scores else None
 
+        verified_cov = float((skillproof_summary or {}).get("verified_coverage_pct", 0.0)) if skillproof_summary else None
+
         components = [
             {"component": "Resume Quality", "score": round(resume_score, 1), "explanation": "Deterministic score across contact, education, skills, projects, certifications, experience, and structure."},
             {"component": "ATS Compatibility", "score": round(ats_score, 1), "explanation": "Readability, standard headings, keyword coverage, and extractability."},
             {"component": "Career Compatibility", "score": round(compat_score, 1), "explanation": f"Hybrid alignment against '{top_role['title'] if top_role else target_role_id}'."},
+            {"component": "Verified Skill Coverage (SkillProof)", "score": round(verified_cov, 1) if verified_cov is not None else None, "explanation": f"{(skillproof_summary or {}).get('verified_count', 0)} verified and {(skillproof_summary or {}).get('partially_verified_count', 0)} partially verified skill(s) via SkillProof assessments." if skillproof_summary else "Take SkillProof assessments to verify claimed skills."},
             {"component": "Roadmap Progress", "score": round(roadmap_pct, 1), "explanation": f"Prerequisite-sorted skills covered or completed for '{target_role_id}'."},
             {"component": "Interview Practice Avg", "score": avg_interview, "explanation": f"Average over {len(interview_scores)} practice answer(s) (rubric feedback only)." if interview_scores else "Complete a mock interview session to measure practice readiness."},
         ]

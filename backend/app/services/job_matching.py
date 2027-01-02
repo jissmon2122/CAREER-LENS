@@ -55,7 +55,7 @@ class JobMatchingEngine:
         }
 
     @classmethod
-    def calculate_job_match(cls, resume_analysis, candidate_user, job_profile, candidate_context=None, precomputed_job_embedding=None, compute_skill_embeddings=True):
+    def calculate_job_match(cls, resume_analysis, candidate_user, job_profile, candidate_context=None, precomputed_job_embedding=None, compute_skill_embeddings=True, verified_skills=None):
         """
         Compute deterministic match between candidate's analyzed resume & dataset job profile.
         
@@ -262,10 +262,24 @@ class JobMatchingEngine:
         else:
             match_category = "Low Match"
 
-        # 12. Explainable Reasons List
+        # 12. Explainable Reasons List + SkillProof Verification Split
+        ver_low = {str(s).lower().strip() for s in (verified_skills or set())}
+        all_matched = sorted(list(set(matched_required + matched_preferred)))
+        verified_matched = [s for s in all_matched if s.lower().strip() in ver_low]
+        unverified_matched = [s for s in all_matched if s.lower().strip() not in ver_low]
+
+        # Small transparent bonus (up to +3 pts) ONLY when job is not excluded and matched skills are SkillProof-verified
+        verification_bonus = 0.0
+        if not is_strictly_excluded and all_matched and verified_matched:
+            verification_bonus = round((len(verified_matched) / len(all_matched)) * 3.0, 1)
+            final_match_score = min(100.0, final_match_score + verification_bonus)
+            display_score = round(final_match_score, 1)
+
         explainable_reasons = []
         if matched_required:
             explainable_reasons.append(f"Matched {len(matched_required)} required skills: {', '.join(matched_required[:4])}")
+        if verified_matched:
+            explainable_reasons.append(f"SkillProof verified {len(verified_matched)}/{len(all_matched)} matched skill(s): {', '.join(verified_matched[:4])} (+{verification_bonus} confidence pts)")
         if ai_available and ai_semantic_score >= 70.0:
             explainable_reasons.append(f"AI Semantic Match score is {ai_semantic_score}% (high conceptual fit)")
         if exp_pct >= 90:
@@ -284,6 +298,7 @@ class JobMatchingEngine:
             "education": edu_points,
             "role": role_points,
             "location": loc_points,
+            "skillproof_verification_bonus": verification_bonus,
             "deterministic_total": deterministic_score,
             "weighted_deterministic": weighted_det,
             "ai_semantic_score": ai_semantic_score if ai_available else None,
@@ -304,7 +319,9 @@ class JobMatchingEngine:
             "ai_semantic_score": ai_semantic_score if ai_available else None,
             "ai_enabled": ai_available,
             "match_category": match_category,
-            "matched_skills": sorted(list(set(matched_required + matched_preferred))),
+            "matched_skills": all_matched,
+            "verified_matched_skills": verified_matched,
+            "unverified_matched_skills": unverified_matched,
             "missing_required_skills": sorted(missing_required),
             "missing_preferred_skills": sorted(missing_preferred),
             "semantic_skill_categorization": semantic_skill_categorization,

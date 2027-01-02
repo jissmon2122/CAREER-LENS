@@ -1,0 +1,103 @@
+{
+  "metadata": {
+    "description": "Curated practical portfolio project recommendations mapped to roles and skill gaps."
+  },
+  "projects": [
+    {
+      "id": "proj_sales_bi",
+      "title": "Chennai & Bengaluru Tech Hiring Analytics Dashboard",
+      "difficulty": "Beginner–Intermediate",
+      "roles": ["data_analyst", "business_analyst", "bi_analyst"],
+      "technologies": ["SQL", "Excel", "Power BI", "Python"],
+      "skills_developed": ["Data Cleaning", "Star Schema", "DAX", "KPI Storytelling"],
+      "expected_outcome": "An interactive 3-page dashboard tracking hiring counts, top skill pairs, and salary medians across Indian tech hubs with documented data caveats.",
+      "stages": [
+        "1. Collect a clean CSV/public dataset and document its source & license.",
+        "2. Clean duplicates, missing dates, and location spellings in Python or Power Query.",
+        "3. Model into a star schema (jobs fact + location/skill dimensions).",
+        "4. Build DAX measures (YoY change, skill share %) and publish screenshots + insights."
+      ],
+      "github_structure": "repo/\n├── data/README.md\n├── sql/cleaning_and_views.sql\n├── powerbi/dashboard.pbix\n├── screenshots/\n└── README.md"
+    },
+    {
+      "id": "proj_sql_warehouse",
+      "title": "End-to-End Job Market SQL Data Warehouse & ETL",
+      "difficulty": "Intermediate",
+      "roles": ["data_engineer", "data_analyst", "software_developer"],
+      "technologies": ["Python", "SQL", "PostgreSQL", "Docker"],
+      "skills_developed": ["ETL Pipelines", "Normalization", "Indexing", "Window Functions"],
+      "expected_outcome": "A reproducible containerized ETL script loading deduplicated postings into PostgreSQL with analytical views and query timing checks.",
+      "stages": [
+        "1. Define staging and star-schema tables with constraints and indexes.",
+        "2. Write an idempotent Python loader handling retries and schema checks.",
+        "3. Create analytical SQL views using CTEs and DENSE_RANK().",
+        "4. Add automated unit tests verifying deduplication and NULL handling."
+      ],
+      "github_structure": "repo/\n├── etl/ingest.py\n├── sql/schema.sql\n├── sql/analytics_views.sql\n├── tests/test_etl.py\n├── docker-compose.yml\n└── README.md"
+    },
+    {
+      "id": "proj_rag_doc_qa",
+      "title": "Evidence-Grounded Resume & Policy QA Assistant",
+      "difficulty": "Intermediate–Advanced",
+      "roles": ["ai_engineer", "ml_engineer", "data_scientist"],
+      "technologies": ["Python", "Sentence Transformers", "Flask", "React"],
+      "skills_developed": ["Semantic Retrieval", "Sentence Evidence Citation", "API Design", "Evaluation"],
+      "expected_outcome": "A lightweight web assistant that answers questions strictly from uploaded PDF/DOCX passages with verbatim citations and refusal when unsupported.",
+      "stages": [
+        "1. Parse PDF/DOCX into sectioned chunks retaining page/line metadata.",
+        "2. Embed chunks once with all-MiniLM-L6-v2 and rank via cosine similarity.",
+        "3. Return top passages + similarity scores and refuse low-confidence answers.",
+        "4. Evaluate retrieval Recall@5 on 20 hand-labelled test questions."
+      ],
+      "github_structure": "repo/\n├── backend/retrieval.py\n├── backend/api.py\n├── eval/labelled_qa.jsonl\n├── eval/run_eval.py\n├── frontend/\n└── README.md"
+    },
+    {
+      "id": "proj_ml_pipeline",
+      "title": "Leak-Free Tabular Prediction & Ablation Benchmark",
+      "difficulty": "Intermediate",
+      "roles": ["data_scientist", "ml_engineer", "ai_engineer"],
+      "technologies": ["Python", "Scikit-learn", "Pandas", "Matplotlib"],
+      "skills_developed": ["Cross-Validation", "Feature Engineering", "Error Analysis", "Baseline Comparison"],
+      "expected_outcome": "A documented ML pipeline comparing dummy, linear, and tree ensembles using strictly leak-free scikit-learn Pipelines and honest residual plots.",
+      "stages": [
+        "1. Split train/validation/test sets before any imputation or scaling.",
+        "2. Build scikit-learn Pipeline + ColumnTransformer baselines.",
+        "3. Compare MAE/RMSE/R² (or F1/PR-AUC) across models with CV error bars.",
+        "4. Document dataset source, limitations, and failure slices in model card."
+      ],
+      "github_structure": "repo/\n├── notebooks/01_eda.ipynb\n├── src/train.py\n├── src/evaluate.py\n├── MODEL_CARD.md\n└── README.md"
+    },
+    {
+      "id": "proj_devops_cicd",
+      "title": "Containerized Flask API with CI/CD & Health Monitoring",
+      "difficulty": "Intermediate",
+      "roles": ["cloud_engineer", "devops_engineer", "software_developer"],
+      "technologies": ["Docker", "Git", "AWS", "Python", "Kubernetes"],
+      "skills_developed": ["Dockerfiles", "GitHub Actions", "Liveness/Readiness Probes", "Security Basics"],
+      "expected_outcome": "A production-hardened microservice with non-root Dockerfile, automated tests/lint in CI, structured request logging, and health endpoints.",
+      "stages": [
+        "1. Add /health/live and /health/ready endpoints with correlation IDs.",
+        "2. Write a multi-stage, non-root Dockerfile with pinned dependencies.",
+        "3. Configure GitHub Actions to run tests and build image on every PR.",
+        "4. Document environment secrets and deploy safely to a free/low-tier host."
+      ],
+      "github_structure": "repo/\n├── .github/workflows/ci.yml\n├── Dockerfile\n├── app/\n├── tests/\n└── README.md"
+    },
+    {
+      "id": "proj_sec_audit",
+      "title": "Web API Security Checklist & RBAC Test Harness",
+      "difficulty": "Intermediate",
+      "roles": ["cybersecurity_analyst", "software_developer", "cloud_engineer"],
+      "technologies": ["Python", "Flask", "OWASP", "SQL"],
+      "skills_developed": ["Authentication Audits", "RBAC Testing", "Input Validation", "Threat Modeling"],
+      "expected_outcome": "An automated pytest/unittest security suite testing IDOR, broken RBAC, CORS allowlists, file upload magic bytes, and payload size caps.",
+      "stages": [
+        "1. Draft a concise OWASP Top 10 threat model for your API.",
+        "2. Implement owner-scoped authorization checks and strict upload validation.",
+        "3. Write negative security tests asserting 400/401/403/413 responses.",
+        "4. Produce a remediation report with before/after verification output."
+      ],
+      "github_structure": "repo/\n├── threat_model.md\n├── tests/test_rbac.py\n├── tests/test_uploads.py\n├── report.md\n└── README.md"
+    }
+  ]
+}

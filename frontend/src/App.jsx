@@ -23,6 +23,8 @@ import EmployabilityPage from './pages/EmployabilityPage';
 import PlacementPage from './pages/PlacementPage';
 import CareerHubPage from './pages/CareerHubPage';
 import MentorChatPage from './pages/MentorChatPage';
+import SkillProofPage from './pages/SkillProofPage';
+import ProgressTrackerPage from './pages/ProgressTrackerPage';
 
 function App() {
   return (
@@ -150,6 +152,24 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <MentorChatPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/dashboard/skillproof"
+                element={
+                  <ProtectedRoute>
+                    <SkillProofPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/dashboard/progress"
+                element={
+                  <ProtectedRoute>
+                    <ProgressTrackerPage />
                   </ProtectedRoute>
                 }
               />

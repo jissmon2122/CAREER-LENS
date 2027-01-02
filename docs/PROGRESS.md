@@ -1,63 +1,34 @@
-# CareerLens 2.0 — Progress Tracker
+# CareerLens — Progress & Readiness Tracker
 
-**Last updated:** 2026-12-30  
-**Target branch:** `main` (`https://github.com/jissmon2122/CAREER-LENS.git`)
+**Last updated:** 2027-01-02  
+**Architecture:** Exactly **7 Core Modules** + **10 Integrated Additional Features** (preserving existing React 18 + Vite, Flask, PyMongo/MongoDB Atlas, Sentence-BERT `all-MiniLM-L6-v2` stack).
 
-## Done
-- **Foundation & Governance (`f4d1d5e`, `0e075c7`):**
-  - `AGENTS.md`, `docs/SPEC.md`, `docs/AUDIT.md`, `docs/PLAN.md`.
-  - Fixed Google OAuth popup COOP header in `frontend/vercel.json` and `frontend/vite.config.js`.
-- **Phase I Stabilisation (`f5070b2`):**
-  - Fixed all 8 Critical & High bugs from `docs/AUDIT.md` (admin RBAC, AI endpoint auth + caps, strict CORS, fail-closed production secrets, PDF upload hardening, experience match scoring, ephemeral disk resume reconstruction, synthetic salary honesty disclaimer).
-  - Additional cleanup (2026-12-30): guarded `UserJobActionModel.get_collection()` against offline `None` DB; updated `backend/.env.example` with Render 512 MB AI/thread vars and optional LLM keys.
-- **Module 1: Advanced AI Resume Intelligence (`cea0601`):**
-  - PDF + DOCX (`python-docx`), hybrid baseline + contextual extraction with sentence-level evidence, owner-scoped delete API, eval harness (`backend/scripts/evaluate_resume_extraction.py`).
-- **Module 2: Multi-Career Recommendation Engine (`e608d3f`):**
-  - 10 canonical roles, 5 rankers (`hybrid`, role-weighted `skill_overlap`, `tfidf`, `bm25`, `sbert`), anti-Python-false-positive check, eval harness (`backend/scripts/evaluate_career_recommendations.py`), `/dashboard/careers`.
-- **Module 3: Adaptive AI Learning Roadmap (`48eda05`):**
-  - Curated prerequisite DAG + verified HTTPS URLs (`verified_resources.json`), Kahn's topological sort + cycle check, dynamic revision flags (`< 60%`), weekly/monthly plans, `/dashboard/adaptive-roadmap/:roleId?`.
-- **Module 4: Advanced Skill-Demand Forecasting (`ac837bc`):**
-  - Read-only live Atlas audit saved in `docs/FORECAST_DATASET_AUDIT.md` (`5,701` jobs, severe `2026-09` skew of 45.9%).
-  - Removed hardcoded `"2026-09"` date fallback and fake `n < 6` metrics; added MASE & sMAPE; added `GET /api/forecasting/audit-dataset` and `GET /api/forecasting/locations`; explicitly skipped Holt-Winters / LSTM / GRU.
-- **Modules 5 & 7, Features 1–10 & CareerLens AI Mentor (Backend + Frontend):**
-  - Registered `interview_bp`, `career_twin_bp`, `placement_bp`, and `career_ops_bp` in `backend/app/__init__.py`.
-  - Owner-scoped MongoDB models (with isolated in-memory fallback) in `backend/app/models/phase2_collections.py`.
-  - Honest fallback notices updated in `mock_interview_service.py` and `career_ops_service.py` (never claims live LLM ran when using deterministic logic).
-  - Created 5 responsive React pages with loading, error, and empty states:
-    - `MockInterviewPage.jsx` (`/dashboard/mock-interview`) — includes Communication Coach (Feature 8).
-    - `EmployabilityPage.jsx` (`/dashboard/employability`) — Readiness Summary, Career Twin (consent/edit/delete), What-If Simulator (non-mutating), Skill Proof Matrix (`externally_verified: false`).
-    - `PlacementPage.jsx` (`/dashboard/placement`) — conservative `Met` / `Not met` / `Could not determine` eligibility checker.
-    - `CareerHubPage.jsx` (`/dashboard/career-hub`) — Daily Missions (adaptive difficulty + streak), Application Analyzer (CRUD, no guessed rejection reason), Skill Drift (`INSUFFICIENT_DATA` guard), Peer Benchmarking (strictly hides cohorts `< 10`), Opportunity Agent (source/date, no auto-apply).
-    - `MentorChatPage.jsx` (`/dashboard/mentor`) — profile-grounded chat, labelled fallback, mutation confirmation guard, saved history.
-  - Added quick navigation links in `Dashboard.jsx` and `Navbar.jsx`, and full API wrappers in `frontend/src/services/api.js`.
-- **Documentation Suite Completed:**
-  - `docs/ARCHITECTURE.md`
-  - `docs/DATABASE_DESIGN.md`
-  - `docs/API_DOCUMENTATION.md`
-  - `docs/MODEL_EVALUATION.md`
-  - `docs/DEPLOYMENT_GUIDE.md`
-  - `docs/FORECAST_DATASET_AUDIT.md`
+## Separate Readiness Summary (Honest — No Inflated Percentages)
 
-## Verified Test Results (2026-12-30, isolated — zero writes to live Atlas)
-- `backend/test_phase1_stabilisation.py`: **12/12 passed** (5.081s)
-- `backend/test_module1_resume_intelligence.py`: **5/5 passed** (9.878s)
-- `backend/test_module2_career_recommendations.py`: **4/4 passed** (8.661s)
-- `backend/test_module3_adaptive_roadmap.py`: **3/3 passed** (0.975s)
-- `backend/test_module4_forecasting.py`: **3/3 passed** (0.001s)
-- `backend/test_phase2_suite.py`: **4/4 passed** (1.911s)
-- `frontend` `cmd /c "npm run build"`: **passed** (`dist/assets/index-BhVaFKk4.js 465.16 kB`, 4.39s)
+| Dimension | Status | Evidence / Remaining Gaps |
+| --- | --- | --- |
+| **Implementation** | Core & 10 features implemented | All 7 modules + 10 features have working backend APIs & React pages (SkillProof assessments/certs, ATS vs JD, Projects, Free vs Paid resources, Mock Interview w/ difficulty + mixed + follow-ups + optional Web Speech voice, Progress Tracker, Placement checker, Career Twin, What-If, Mentor AI). |
+| **Testing (Automated)** | Passed (isolated) | 7 unit/integration suites covering RBAC, CORS, uploads, misleading resume claims, SkillProof 7 statuses, cert expiry/suspicion, server-side quiz grading, job-matching interconnection, forecasting guards, and frontend Vite build. |
+| **Validation (Research Metrics)** | Partially blocked | Phase I reported preliminary metrics (Resume P: 93.53%, R: 97.55%, F1: 95.50%; Job P@5: 87%, R@5: 85%, NDCG@5: 0.95). Phase II does **not** claim improved metrics because human-labelled Phase II eval datasets and real labelled salary data do not exist yet. |
+| **Documentation** | Up to date | `AUDIT.md`, `PLAN.md`, `ARCHITECTURE.md`, `DATABASE_DESIGN.md`, `API_DOCUMENTATION.md`, `MODEL_EVALUATION.md`, `DEPLOYMENT_GUIDE.md`, `FORECAST_DATASET_AUDIT.md`, `PROGRESS.md`. |
+| **Deployment Readiness** | Ready for Render 512 MB + Vercel (with external keys noted) | Single-worker Gunicorn + lazy-loaded MiniLM keeps RAM safe; `JOOBLE_API_KEY`, `INDIANAPI_API_KEY`, LLM API keys, and third-party certificate issuer APIs are not configured in local `.env` (clear fallbacks active). |
 
-## Known Blockers & External Dependencies
-- **Human-labelled evaluation datasets do not exist yet:**
-  - Module 1 P/R/F1 needs `backend/datasets/eval/resume_skills_labelled.jsonl`.
-  - Module 2 P@5/R@5/NDCG@5/MAP@5 needs `backend/datasets/eval/career_recommendations_labelled.jsonl`.
-  - Module 6 validated salary model needs genuine labelled salary data (current model stays explicitly labelled `is_synthetic_data: True`).
-- **Missing API keys in local `backend/.env`:** `JOOBLE_API_KEY`, `INDIANAPI_API_KEY`, and LLM API keys (`OPENAI_API_KEY` / `GEMINI_API_KEY` / `LLM_API_KEY`).
-- **Forecasting dataset quality:** ingestion bursts in `2026-09` (45.9% of jobs) prevent reliable seasonal/deep time-series forecasting until balanced historical snapshots accumulate.
-- **Not yet run:** live MongoDB Atlas write tests, live browser E2E click-through against the deployed Render/Vercel stack, and live LLM provider generation.
+## New SkillProof & Phase II Enhancements (2027-01-02)
+- **Aspirational claim filtering** in `backend/app/services/resume_intelligence_service.py` — sentences like `"I want to learn Python"` are excluded from `technical_skills` and tracked under `aspirational_mentions_excluded`.
+- **Evidence strength tagging** (`project_or_experience`, `certification`, `resume_claimed`).
+- **Feature 3 — SkillProof Engine** (`skill_assessments_bank.json`, `models/skill_proof.py`, `services/skill_proof_service.py`, `routes/skill_proof.py`, `SkillProofPage.jsx` at `/dashboard/skillproof`):
+  - All 7 canonical statuses (`Resume Claimed`, `Evidence Submitted`, `Assessment Pending`, `Verified`, `Partially Verified`, `Not Verified`, `Verification Unavailable`).
+  - Internal assessments for **Python, SQL, Machine Learning, Power BI** × **Beginner, Intermediate, Advanced** (48 questions total, answer keys never exposed, server-side graded, retakes allowed).
+  - External certification verification (`.pdf`/`.docx`/`.txt` or metadata) with expiry, missing-metadata, and suspicious-marker flagging; never falsely claims issuer API verification or practical proficiency.
+  - **Live interconnection:** Passing a SkillProof assessment updates `skill_verifications`, clears cached recommendations, feeds `verified_matched_skills` / `unverified_matched_skills` (+ up to 3.0 confidence pts) into `JobMatchingEngine`, and updates Employability Readiness (now 6 components) & Progress Tracker.
+- **Feature 4 — ATS Resume vs. Job Description Analyser** (`POST /api/resume/ats-match`, `AtsJdMatcher.jsx` on Dashboard).
+- **Feature 6 — Portfolio Projects** (`project_catalog.json`, `GET /api/careers/projects`, `ProjectsAndResourcesPanel.jsx`).
+- **Feature 7 — Free vs Paid Verified Resources** (`GET /api/careers/resources?cost=all|free|paid`, HTTPS official docs & certification providers only).
+- **Feature 2 — Mock Interview Enhancements** (`difficulty` selector, `mixed` mode, dynamic `follow_up_question`, optional browser Web Speech API voice dictation, honest personality/confidence disclaimer).
+- **Feature 10 — Personal Career Progress Tracker** (`GET /api/progress/overview`, `ProgressTrackerPage.jsx` at `/dashboard/progress`).
 
-## Remaining Low-Priority Backlog
-- Align `/api/jobs/<id>/match` geographic filter with `WORLDWIDE` on `/recommended`.
-- Add enum validation on `POST /api/jobs/action`.
-- Separate `/api/skills/acquire` self-declared skills from resume `technical_skills` and clear `_RECOMMENDATIONS_CACHE`.
-- Verify token audience on Google OAuth access-token fallback branch.
+## External Blockers & Not Run
+- Human-labelled evaluation JSONL files (`resume_skills_labelled.jsonl`, `career_recommendations_labelled.jsonl`) not yet created.
+- Real labelled salary dataset not yet loaded (`is_synthetic_data: true` warning remains active).
+- Automated external certificate issuer APIs (e.g. Credly/NPTEL/AWS live APIs) not configured.
+- Live MongoDB Atlas write tests and live browser click-through E2E tests not executed in this environment.
